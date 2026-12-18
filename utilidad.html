@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Utilidades Ecuador</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Configuración personalizada de Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#152033',
+                            900: '#0f172a',
+                        },
+                        emerald: {
+                            500: '#10b981',
+                            600: '#059669',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Estilos personalizados para el slider y micro-interacciones -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+        }
+
+        /* Estilo personalizado para el input range (slider) */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        /* Pista del slider */
+        input[type="range"]::-webkit-slider-runnable-track {
+            background: #e2e8f0;
+            height: 0.65rem;
+            border-radius: 9999px;
+        }
+
+        input[type="range"]::-moz-range-track {
+            background: #e2e8f0;
+            height: 0.65rem;
+            border-radius: 9999px;
+        }
+
+        /* Botón/pulgar del slider */
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -0.425rem;
+            background-color: #10b981;
+            border: 3px solid #ffffff;
+            height: 1.5rem;
+            width: 1.5rem;
+            border-radius: 9999px;
+            box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.4), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.12);
+            background-color: #059669;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            background-color: #10b981;
+            border: 3px solid #ffffff;
+            height: 1.5rem;
+            width: 1.5rem;
+            border-radius: 9999px;
+            box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.4);
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+
+        /* Animación suave para barras */
+        .bar-fill {
+            transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Ocultar flechas por defecto en input numérico */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Encabezado principal -->
+    <header class="bg-slate-900 text-white shadow-lg border-b border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center shrink-0">
+                    <!-- Icono SVG financiero -->
+                    <svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Calculadora de Utilidades Ecuador</h1>
+                    <p class="text-slate-400 text-xs sm:text-sm">Simulador interactivo del reparto del 15% legal con nómina editable</p>
+                </div>
+            </div>
+            <div class="inline-flex items-center gap-2 bg-slate-800/80 border border-slate-700 rounded-full px-3.5 py-1.5 text-xs font-medium text-emerald-400 self-start sm:self-auto">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                Código del Trabajo • 15% Legal
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenido principal -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+        <!-- Control Principal de Utilidad Líquida -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+                <div class="space-y-2 flex-1">
+                    <label for="utilidadInput" class="block text-sm font-semibold text-slate-700 uppercase tracking-wider">
+                        Utilidad Líquida Anual de la Empresa ($)
+                    </label>
+                    <p class="text-sm text-slate-500">
+                        Ingresa o desliza el monto de la ganancia anual. Todos los valores se actualizan automáticamente.
+                    </p>
+                </div>
+
+                <!-- Input numérico destacado -->
+                <div class="relative w-full lg:w-80">
+                    <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-2xl font-bold text-slate-400">$</span>
+                    <input 
+                        type="number" 
+                        id="utilidadInput" 
+                        value="60000" 
+                        min="0" 
+                        step="500"
+                        class="w-full pl-10 pr-4 py-3.5 text-2xl sm:text-3xl font-extrabold text-slate-900 bg-slate-50 border-2 border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/15 transition-all text-right"
+                        aria-label="Utilidad Líquida Anual en dólares"
+                    >
+                </div>
+            </div>
+
+            <!-- Deslizador (Slider) -->
+            <div class="mt-6 space-y-3">
+                <input 
+                    type="range" 
+                    id="utilidadSlider" 
+                    min="0" 
+                    max="500000" 
+                    step="1000" 
+                    value="60000"
+                    class="w-full"
+                    aria-label="Deslizador de utilidad anual"
+                >
+                <div class="flex items-center justify-between text-xs font-medium text-slate-400">
+                    <span>$0</span>
+                    <span>$100,000</span>
+                    <span>$250,000</span>
+                    <span>$500,000</span>
+                </div>
+            </div>
+
+            <!-- Atajos rápidos de monto -->
+            <div class="mt-5 pt-5 border-t border-slate-100 flex flex-wrap items-center gap-2">
+                <span class="text-xs font-medium text-slate-500 mr-1">Valores rápidos:</span>
+                <button type="button" data-amount="30000" class="preset-btn px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer">$30,000</button>
+                <button type="button" data-amount="60000" class="preset-btn px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-800 border border-emerald-200 transition-colors cursor-pointer">$60,000</button>
+                <button type="button" data-amount="120000" class="preset-btn px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer">$120,000</button>
+                <button type="button" data-amount="250000" class="preset-btn px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer">$250,000</button>
+                <button type="button" data-amount="500000" class="preset-btn px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer">$500,000</button>
+            </div>
+
+            <!-- Control de Límite Legal (24 SBU) -->
+            <div class="mt-5 pt-5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-50/80 p-4 rounded-xl border border-slate-200/70">
+                <div class="flex items-center gap-3">
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="toggleTope" checked class="sr-only peer">
+                        <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-emerald-500/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+                    </label>
+                    <div>
+                        <span class="text-sm font-bold text-slate-800 block">Activar límite máximo legal (24 SBU)</span>
+                        <span class="text-xs text-slate-500">El excedente sobre este tope se destina al régimen solidario del IESS</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3 self-start sm:self-auto">
+                    <label for="sbuInput" class="text-xs font-semibold text-slate-600 uppercase tracking-wider whitespace-nowrap">
+                        SBU ($):
+                    </label>
+                    <div class="relative w-28">
+                        <span class="absolute inset-y-0 left-0 pl-2.5 flex items-center text-sm font-bold text-slate-400">$</span>
+                        <input 
+                            type="number" 
+                            id="sbuInput" 
+                            value="470" 
+                            min="1" 
+                            step="1"
+                            class="w-full pl-7 pr-2.5 py-1.5 text-sm font-extrabold text-slate-900 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 text-right"
+                            aria-label="Salario Básico Unificado"
+                        >
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tarjetas de Resumen (KPIs) -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+            <!-- Total 15% -->
+            <div class="bg-slate-900 text-white rounded-2xl p-5 shadow-md border border-slate-800 relative overflow-hidden">
+                <div class="absolute -right-4 -top-4 w-24 h-24 rounded-full bg-emerald-500/10 blur-xl"></div>
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-300">Total 15% a Repartir</span>
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-bold">15%</span>
+                </div>
+                <p id="total15" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">$9,000.00</p>
+                <p class="mt-1.5 text-xs text-slate-400">
+                    10%: <span id="fondo10" class="text-blue-300 font-semibold">$6,000.00</span> • 
+                    5%: <span id="fondo5" class="text-emerald-300 font-semibold">$3,000.00</span>
+                </p>
+            </div>
+
+            <!-- Total efectivamente pagado a trabajadores -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:border-emerald-300 transition-colors">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Pagado a Trabajadores</span>
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">Neto</span>
+                </div>
+                <p id="kpiTotalPagado" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-emerald-700">$9,000.00</p>
+                <p class="mt-1.5 text-xs text-slate-500">
+                    <span id="kpiTotalEmpleados" class="font-semibold text-slate-700">3</span> emp. • <span id="kpiTotalDias" class="font-semibold text-blue-700">1,080</span> días • <span id="kpiTotalCargas" class="font-semibold text-emerald-700">3</span> cargas
+                </p>
+            </div>
+
+            <!-- Total Excedente al IESS -->
+            <div id="cardExcedenteIESS" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 transition-colors">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Excedente al IESS</span>
+                    <span id="badgeExcedenteIESS" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-xs font-bold">Solidario</span>
+                </div>
+                <p id="kpiTotalExcedente" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">$0.00</p>
+                <p id="subtextExcedente" class="mt-1.5 text-xs text-slate-500">
+                    Sin excedentes sobre el tope
+                </p>
+            </div>
+
+            <!-- Tope Máximo Legal (24 SBU) -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:border-blue-300 transition-colors">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Tope Legal (24 SBU)</span>
+                    <span id="badgeEstadoTope" class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-xs font-bold">Activo</span>
+                </div>
+                <p id="kpiTopeLegal" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">$11,280.00</p>
+                <p class="mt-1.5 text-xs text-slate-500">
+                    24 × <span id="kpiSbuTexto" class="font-semibold text-slate-700">$470.00</span> por trabajador
+                </p>
+            </div>
+        </section>
+
+        <!-- Aviso si uno o más empleados superan el tope de 24 SBU -->
+        <div id="alertaTopeAlcanzado" class="hidden bg-rose-50 border border-rose-200 rounded-2xl p-4 flex items-start gap-3 text-rose-900">
+            <svg class="w-5 h-5 text-rose-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+            </svg>
+            <div class="text-xs sm:text-sm">
+                <span class="font-bold">Bloqueo máximo legal aplicado (24 SBU):</span> <span id="alertaTopeCantidad">1 empleado ha</span> superado el tope máximo de <strong id="alertaTopeMonto">$11,280.00</strong>. El excedente total de <strong id="alertaTopeExcedente">$0.00</strong> se destina al régimen de prestaciones solidarias del <strong>IESS</strong>.
+            </div>
+        </div>
+
+        <!-- Aviso si no hay cargas familiares -->
+        <div id="alertaSinCargas" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3 text-amber-900">
+            <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+            </svg>
+            <div class="text-xs sm:text-sm">
+                <span class="font-bold">Total de cargas familiares es 0:</span> Según la normativa legal, el fondo del <strong>5%</strong> (<span id="alertaMonto5">$0.00</span>) no se reparte entre los empleados cuando ninguno registra cargas familiares.
+            </div>
+        </div>
+
+        <!-- Sección de Tabla Detallada -->
+        <section class="w-full">
+            
+            <!-- Tabla Editable de Desglose -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+                <div class="px-5 sm:px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-slate-900">Nómina y Desglose por Empleado</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Edita nombres, cargas familiares y días trabajados (1 a 360)</p>
+                    </div>
+                    <button 
+                        type="button" 
+                        id="btnAgregarEmpleado"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors cursor-pointer"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path>
+                        </svg>
+                        Agregar empleado
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
+                                <th class="py-3 px-3 font-semibold min-w-[140px]">Empleado</th>
+                                <th class="py-3 px-1.5 font-semibold text-center w-20">Cargas</th>
+                                <th class="py-3 px-1.5 font-semibold text-center w-24">Días (1-360)</th>
+                                <th class="py-3 px-2 font-semibold text-right">10% Tiempo</th>
+                                <th class="py-3 px-2 font-semibold text-right">5% Cargas</th>
+                                <th class="py-3 px-2 font-semibold text-right">Calculado</th>
+                                <th class="py-3 px-3 font-semibold text-right text-slate-900">Total a percibir</th>
+                                <th class="py-3 px-2 font-semibold text-right text-amber-700">Excedente IESS</th>
+                                <th class="py-3 px-2 font-semibold text-center w-12">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaEmpleadosBody" class="divide-y divide-slate-100 text-sm">
+                            <!-- Filas generadas dinámicamente por JavaScript -->
+                        </tbody>
+                        <tfoot>
+                            <tr class="bg-slate-900 text-white font-bold text-xs sm:text-sm">
+                                <td class="py-3.5 px-3">TOTALES</td>
+                                <td id="foot-cargas" class="py-3.5 px-1.5 text-center">3</td>
+                                <td id="foot-dias" class="py-3.5 px-1.5 text-center text-slate-300">1,080</td>
+                                <td id="foot-10" class="py-3.5 px-2 text-right">$6,000.00</td>
+                                <td id="foot-5" class="py-3.5 px-2 text-right">$3,000.00</td>
+                                <td id="foot-calculado" class="py-3.5 px-2 text-right text-slate-300">$9,000.00</td>
+                                <td id="foot-total" class="py-3.5 px-3 text-right text-emerald-400 text-sm sm:text-base">$9,000.00</td>
+                                <td id="foot-excedente" class="py-3.5 px-2 text-right text-amber-300">$0.00</td>
+                                <td class="py-3.5 px-2"></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Nota Aclaratoria Legal -->
+        <section class="bg-slate-800/5 border border-slate-200 rounded-2xl p-5 sm:p-6 flex items-start gap-4">
+            <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center shrink-0 mt-0.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+            </div>
+            <div class="text-xs sm:text-sm text-slate-600 leading-relaxed space-y-1">
+                <p class="font-semibold text-slate-800">Fórmula oficial del Código del Trabajo del Ecuador (Art. 97):</p>
+                <p>
+                    El <strong>15% de las utilidades líquidas</strong> se divide en: 
+                    <strong>10% por tiempo trabajado</strong> (proporcional a los días laborados por cada empleado sobre el total de días de la nómina) y 
+                    <strong>5% por cargas familiares</strong> (proporcional al factor <em>Días × Cargas</em> de cada empleado sobre la suma total de dicho factor). Si el total de cargas de la empresa es 0, el 5% no se distribuye bajo este concepto.
+                </p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Pie de página -->
+    <footer class="bg-white border-t border-slate-200 py-5 mt-8">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <p>Calculadora de Utilidades Ecuador • Simulación interactiva completamente editable</p>
+            <p>Valores expresados en dólares estadounidenses (USD)</p>
+        </div>
+    </footer>
+
+    <!-- Lógica JavaScript -->
+    <script>
+        // Estado inicial de empleados
+        let empleados = [
+            { id: 1, nombre: 'Empleado 1', cargas: 2, dias: 360 },
+            { id: 2, nombre: 'Empleado 2', cargas: 1, dias: 360 },
+            { id: 3, nombre: 'Empleado 3', cargas: 0, dias: 360 }
+        ];
+        let nextId = 4;
+
+        // Elementos del DOM
+        const utilidadInput = document.getElementById('utilidadInput');
+        const utilidadSlider = document.getElementById('utilidadSlider');
+        const sbuInput = document.getElementById('sbuInput');
+        const toggleTope = document.getElementById('toggleTope');
+        const presetButtons = document.querySelectorAll('.preset-btn');
+        const tablaBody = document.getElementById('tablaEmpleadosBody');
+        const btnAgregar = document.getElementById('btnAgregarEmpleado');
+
+        // Formateadores
+        const formatUSD = (valor) => new Intl.NumberFormat('en-US', {
+            style: 'currency',
+            currency: 'USD',
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }).format(valor);
+
+        const formatNum = (valor) => new Intl.NumberFormat('en-US').format(valor);
+
+        // Escapar HTML para evitar inyección en nombres
+        const escapeHTML = (str) => String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+
+        // Renderizar la tabla editable
+        function renderizarTabla() {
+            const disableDelete = empleados.length <= 1;
+            tablaBody.innerHTML = empleados.map(emp => `
+                <tr class="hover:bg-slate-50/80 transition-colors" data-id="${emp.id}">
+                    <td class="py-3 px-3">
+                        <input 
+                            type="text" 
+                            value="${escapeHTML(emp.nombre)}" 
+                            data-field="nombre"
+                            data-id="${emp.id}"
+                            class="emp-input w-full px-2 py-1.5 text-sm font-semibold text-slate-900 bg-transparent hover:bg-slate-100 focus:bg-white border border-transparent focus:border-emerald-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all"
+                            aria-label="Nombre del empleado"
+                        >
+                    </td>
+                    <td class="py-3 px-1.5 text-center">
+                        <input 
+                            type="number" 
+                            min="0" 
+                            step="1" 
+                            value="${emp.cargas}" 
+                            data-field="cargas"
+                            data-id="${emp.id}"
+                            class="emp-input w-14 px-1.5 py-1.5 text-sm font-bold text-center text-emerald-800 bg-emerald-50/70 border border-emerald-200 rounded-lg focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                            aria-label="Cargas familiares"
+                        >
+                    </td>
+                    <td class="py-3 px-1.5 text-center">
+                        <input 
+                            type="number" 
+                            min="1" 
+                            max="360" 
+                            step="1" 
+                            value="${emp.dias}" 
+                            data-field="dias"
+                            data-id="${emp.id}"
+                            class="emp-input w-16 px-1.5 py-1.5 text-sm font-semibold text-center text-slate-800 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                            aria-label="Días trabajados"
+                        >
+                    </td>
+                    <td id="res-${emp.id}-10" class="py-3 px-2 text-right text-slate-600 text-xs sm:text-sm font-medium whitespace-nowrap">$0.00</td>
+                    <td id="res-${emp.id}-5" class="py-3 px-2 text-right text-slate-600 text-xs sm:text-sm font-medium whitespace-nowrap">$0.00</td>
+                    <td id="res-${emp.id}-calc" class="py-3 px-2 text-right text-slate-500 text-xs sm:text-sm font-medium whitespace-nowrap">$0.00</td>
+                    <td class="py-3 px-3 text-right whitespace-nowrap">
+                        <div id="res-${emp.id}-total" class="font-extrabold text-slate-900">$0.00</div>
+                        <span id="badge-${emp.id}-tope" class="hidden inline-block mt-0.5 px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-bold tracking-wide">TOPE 24 SBU</span>
+                    </td>
+                    <td id="res-${emp.id}-exc" class="py-3 px-2 text-right text-xs sm:text-sm font-semibold text-slate-400 whitespace-nowrap">$0.00</td>
+                    <td class="py-3 px-2 text-center">
+                        <button 
+                            type="button" 
+                            data-delete="${emp.id}"
+                            ${disableDelete ? 'disabled title="Debe haber al menos 1 empleado"' : 'title="Eliminar empleado"'}
+                            class="btn-eliminar p-1.5 rounded-lg transition-colors ${disableDelete ? 'text-slate-300 cursor-not-allowed' : 'text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer'}"
+                            aria-label="Eliminar empleado"
+                        >
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                            </svg>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+
+            actualizarCalculos();
+        }
+
+        // Calcular y actualizar valores en tiempo real
+        function actualizarCalculos() {
+            const utilidad = Math.max(0, parseFloat(utilidadInput.value) || 0);
+            const sbu = Math.max(1, parseFloat(sbuInput.value) || 470);
+            const topeActivo = toggleTope.checked;
+            const topeLegal = 24 * sbu;
+
+            const total15 = utilidad * 0.15;
+            const fondo10 = utilidad * 0.10;
+            const fondo5 = utilidad * 0.05;
+
+            const totalDias = empleados.reduce((acc, e) => acc + e.dias, 0);
+            const totalCargas = empleados.reduce((acc, e) => acc + e.cargas, 0);
+            const totalFactor = empleados.reduce((acc, e) => acc + (e.dias * e.cargas), 0);
+
+            // Actualizar KPIs base
+            document.getElementById('total15').textContent = formatUSD(total15);
+            document.getElementById('fondo10').textContent = formatUSD(fondo10);
+            document.getElementById('fondo5').textContent = formatUSD(fondo5);
+            document.getElementById('kpiTotalDias').textContent = formatNum(totalDias);
+            document.getElementById('kpiTotalCargas').textContent = formatNum(totalCargas);
+            document.getElementById('kpiTotalEmpleados').textContent = formatNum(empleados.length);
+            document.getElementById('kpiTopeLegal').textContent = formatUSD(topeLegal);
+            document.getElementById('kpiSbuTexto').textContent = formatUSD(sbu);
+
+            const badgeEstadoTope = document.getElementById('badgeEstadoTope');
+            if (topeActivo) {
+                badgeEstadoTope.textContent = 'Activo';
+                badgeEstadoTope.className = 'px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-xs font-bold';
+            } else {
+                badgeEstadoTope.textContent = 'Inactivo';
+                badgeEstadoTope.className = 'px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-xs font-bold';
+            }
+
+            // Mostrar u ocultar aviso de 0 cargas
+            const alertaSinCargas = document.getElementById('alertaSinCargas');
+            if (totalCargas === 0) {
+                alertaSinCargas.classList.remove('hidden');
+                document.getElementById('alertaMonto5').textContent = formatUSD(fondo5);
+            } else {
+                alertaSinCargas.classList.add('hidden');
+            }
+
+            let sumaCalculada = 0;
+            let sumaPagada = 0;
+            let sumaExcedente = 0;
+            let suma5Repartida = 0;
+            let empleadosConTope = 0;
+
+            empleados.forEach(emp => {
+                const factorEmp = emp.dias * emp.cargas;
+                const monto10 = totalDias > 0 ? fondo10 * (emp.dias / totalDias) : 0;
+                const monto5 = totalFactor > 0 ? fondo5 * (factorEmp / totalFactor) : 0;
+                const totalCalc = monto10 + monto5;
+
+                // Aplicar bloqueo máximo legal de 24 SBU si está activo
+                const superaTope = topeActivo && totalCalc > topeLegal;
+                const totalPercibir = superaTope ? topeLegal : totalCalc;
+                const excedente = superaTope ? (totalCalc - topeLegal) : 0;
+
+                if (superaTope) empleadosConTope++;
+
+                suma5Repartida += monto5;
+                sumaCalculada += totalCalc;
+                sumaPagada += totalPercibir;
+                sumaExcedente += excedente;
+
+                // Actualizar celdas de la tabla
+                const el10 = document.getElementById(`res-${emp.id}-10`);
+                const el5 = document.getElementById(`res-${emp.id}-5`);
+                const elCalc = document.getElementById(`res-${emp.id}-calc`);
+                const elTot = document.getElementById(`res-${emp.id}-total`);
+                const elBadgeTope = document.getElementById(`badge-${emp.id}-tope`);
+                const elExc = document.getElementById(`res-${emp.id}-exc`);
+
+                if (el10) el10.textContent = formatUSD(monto10);
+                if (el5) el5.textContent = formatUSD(monto5);
+                if (elCalc) elCalc.textContent = formatUSD(totalCalc);
+                if (elTot) elTot.textContent = formatUSD(totalPercibir);
+
+                if (elBadgeTope) {
+                    if (superaTope) {
+                        elBadgeTope.classList.remove('hidden');
+                    } else {
+                        elBadgeTope.classList.add('hidden');
+                    }
+                }
+
+                if (elExc) {
+                    elExc.textContent = formatUSD(excedente);
+                    if (excedente > 0) {
+                        elExc.className = 'py-3 px-2 text-right text-xs sm:text-sm font-bold text-amber-700 bg-amber-50/60 whitespace-nowrap';
+                    } else {
+                        elExc.className = 'py-3 px-2 text-right text-xs sm:text-sm font-medium text-slate-400 whitespace-nowrap';
+                    }
+                }
+            });
+
+            // Actualizar KPIs de pago y excedente
+            document.getElementById('kpiTotalPagado').textContent = formatUSD(sumaPagada);
+            document.getElementById('kpiTotalExcedente').textContent = formatUSD(sumaExcedente);
+
+            const cardExcedente = document.getElementById('cardExcedenteIESS');
+            const kpiExcEl = document.getElementById('kpiTotalExcedente');
+            const badgeExcEl = document.getElementById('badgeExcedenteIESS');
+            const subtextExcEl = document.getElementById('subtextExcedente');
+            const alertaTope = document.getElementById('alertaTopeAlcanzado');
+
+            if (sumaExcedente > 0) {
+                cardExcedente.className = 'bg-amber-50/70 rounded-2xl p-5 shadow-sm border border-amber-300 transition-colors';
+                kpiExcEl.className = 'text-2xl sm:text-3xl font-extrabold tracking-tight text-amber-800';
+                badgeExcEl.className = 'px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-900 text-xs font-bold';
+                subtextExcEl.textContent = `${empleadosConTope} ${empleadosConTope === 1 ? 'empleado supera' : 'empleados superan'} el tope`;
+                subtextExcEl.className = 'mt-1.5 text-xs font-medium text-amber-800';
+
+                alertaTope.classList.remove('hidden');
+                document.getElementById('alertaTopeCantidad').textContent = empleadosConTope === 1 ? '1 empleado ha' : `${empleadosConTope} empleados han`;
+                document.getElementById('alertaTopeMonto').textContent = formatUSD(topeLegal);
+                document.getElementById('alertaTopeExcedente').textContent = formatUSD(sumaExcedente);
+            } else {
+                cardExcedente.className = 'bg-white rounded-2xl p-5 shadow-sm border border-slate-200 transition-colors';
+                kpiExcEl.className = 'text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900';
+                badgeExcEl.className = 'px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-xs font-bold';
+                subtextExcEl.textContent = topeActivo ? 'Sin excedentes sobre el tope' : 'Límite 24 SBU desactivado';
+                subtextExcEl.className = 'mt-1.5 text-xs text-slate-500';
+                alertaTope.classList.add('hidden');
+            }
+
+            // Actualizar pie de tabla
+            document.getElementById('foot-cargas').textContent = formatNum(totalCargas);
+            document.getElementById('foot-dias').textContent = formatNum(totalDias);
+            document.getElementById('foot-10').textContent = formatUSD(fondo10);
+            document.getElementById('foot-5').textContent = formatUSD(suma5Repartida);
+            document.getElementById('foot-calculado').textContent = formatUSD(sumaCalculada);
+            document.getElementById('foot-total').textContent = formatUSD(sumaPagada);
+            document.getElementById('foot-excedente').textContent = formatUSD(sumaExcedente);
+
+            // Resaltar botón de valor rápido si coincide
+            presetButtons.forEach(btn => {
+                const btnVal = parseFloat(btn.getAttribute('data-amount'));
+                if (btnVal === utilidad) {
+                    btn.classList.add('bg-emerald-100', 'text-emerald-800', 'border', 'border-emerald-200');
+                    btn.classList.remove('bg-slate-100', 'text-slate-700');
+                } else {
+                    btn.classList.remove('bg-emerald-100', 'text-emerald-800', 'border', 'border-emerald-200');
+                    btn.classList.add('bg-slate-100', 'text-slate-700');
+                }
+            });
+        }
+
+        // Delegación de eventos para inputs de la tabla
+        tablaBody.addEventListener('input', (e) => {
+            const target = e.target;
+            if (!target.classList.contains('emp-input')) return;
+
+            const id = parseInt(target.dataset.id, 10);
+            const field = target.dataset.field;
+            const emp = empleados.find(item => item.id === id);
+            if (!emp) return;
+
+            if (field === 'nombre') {
+                emp.nombre = target.value;
+            } else if (field === 'cargas') {
+                const val = Math.max(0, Math.floor(parseFloat(target.value) || 0));
+                emp.cargas = val;
+            } else if (field === 'dias') {
+                let val = Math.floor(parseFloat(target.value) || 1);
+                if (val < 1) val = 1;
+                if (val > 360) val = 360;
+                emp.dias = val;
+            }
+            actualizarCalculos();
+        });
+
+        // Corregir visualmente si el usuario deja un valor fuera de rango al salir del input
+        tablaBody.addEventListener('change', (e) => {
+            const target = e.target;
+            if (!target.classList.contains('emp-input')) return;
+            const field = target.dataset.field;
+            if (field === 'cargas') {
+                target.value = Math.max(0, Math.floor(parseFloat(target.value) || 0));
+            } else if (field === 'dias') {
+                let val = Math.floor(parseFloat(target.value) || 1);
+                target.value = Math.min(360, Math.max(1, val));
+            }
+        });
+
+        // Delegación de eventos para eliminar empleado
+        tablaBody.addEventListener('click', (e) => {
+            const btn = e.target.closest('.btn-eliminar');
+            if (!btn || empleados.length <= 1) return;
+            const id = parseInt(btn.dataset.delete, 10);
+            empleados = empleados.filter(emp => emp.id !== id);
+            renderizarTabla();
+        });
+
+        // Botón para agregar nuevo empleado
+        btnAgregar.addEventListener('click', () => {
+            empleados.push({
+                id: nextId,
+                nombre: `Empleado ${nextId}`,
+                cargas: 0,
+                dias: 360
+            });
+            nextId++;
+            renderizarTabla();
+        });
+
+        // Eventos para sincronizar input numérico y slider de utilidad
+        utilidadInput.addEventListener('input', (e) => {
+            const val = parseFloat(e.target.value) || 0;
+            utilidadSlider.value = Math.min(val, parseFloat(utilidadSlider.max));
+            actualizarCalculos();
+        });
+
+        utilidadSlider.addEventListener('input', (e) => {
+            utilidadInput.value = e.target.value;
+            actualizarCalculos();
+        });
+
+        // Eventos para el SBU y el interruptor de límite máximo (24 SBU)
+        sbuInput.addEventListener('input', actualizarCalculos);
+        sbuInput.addEventListener('change', () => {
+            if ((parseFloat(sbuInput.value) || 0) < 1) sbuInput.value = 470;
+            actualizarCalculos();
+        });
+        toggleTope.addEventListener('change', actualizarCalculos);
+
+        // Eventos para botones de valores rápidos
+        presetButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const val = btn.getAttribute('data-amount');
+                utilidadInput.value = val;
+                utilidadSlider.value = Math.min(parseFloat(val), parseFloat(utilidadSlider.max));
+                actualizarCalculos();
+            });
+        });
+
+        // Inicializar aplicación
+        renderizarTabla();
+    </script>
+</body>
+</html>
