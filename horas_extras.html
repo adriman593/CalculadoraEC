@@ -123,7 +123,7 @@
                     <a href="decimos_fondos.html" class="px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-700/70 transition-colors">Décimos y Fondos</a>
                     <span class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white">Horas Extras</span>
                 </nav>
-                <button type="button" onclick="imprimirResumen()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition-colors cursor-pointer" title="Imprimir resumen en tabla (1 hoja)">
+                <button id="btnImprimir" type="button" onclick="imprimirResumen()" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition-colors cursor-pointer" title="Imprimir resumen en tabla (1 hoja)">
                     <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
                     </svg>
@@ -136,93 +136,44 @@
     <!-- Contenido principal -->
     <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 no-print">
 
-        <!-- KPIs -->
-        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-            <div class="bg-slate-900 text-white rounded-2xl p-5 shadow-md border border-slate-800 relative overflow-hidden">
-                <div class="absolute -right-4 -top-4 w-24 h-24 rounded-full bg-emerald-500/10 blur-xl"></div>
-                <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-300">Neto Adicional</span>
-                    <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-bold">Total</span>
+        <!-- Datos de Entrada -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="p-6 sm:p-8 space-y-5">
+                <div class="border-b border-slate-100 pb-3">
+                    <h2 class="text-base sm:text-lg font-bold text-slate-900">Parámetros de Jornada y Horas</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Ingresa manualmente el sueldo y las horas correspondientes, y presiona Calcular.</p>
                 </div>
-                <p id="kpiNeto" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">$0.00</p>
-                <p class="mt-1.5 text-xs text-slate-400">Adicional al sueldo base mensual</p>
-            </div>
 
-            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:border-emerald-300 transition-colors">
-                <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Bruto Extras</span>
-                    <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">+</span>
-                </div>
-                <p id="kpiBruto" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-emerald-700">$0.00</p>
-                <p class="mt-1.5 text-xs text-slate-500"><strong id="kpiTotalHoras" class="text-slate-700">0</strong> horas registradas</p>
-            </div>
-
-            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:border-rose-300 transition-colors">
-                <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Aporte IESS (9.45%)</span>
-                    <span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 text-xs font-bold">-</span>
-                </div>
-                <p id="kpiIess" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-rose-600">$0.00</p>
-                <p class="mt-1.5 text-xs text-slate-500">Sobre recargos y horas extras</p>
-            </div>
-
-            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:border-blue-300 transition-colors">
-                <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Valor Hora Ordinaria</span>
-                    <span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-xs font-bold">÷ 240h</span>
-                </div>
-                <p id="kpiValorHora" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">$0.00</p>
-                <p class="mt-1.5 text-xs text-slate-500">Jornada mensual estándar (8h × 30d)</p>
-            </div>
-        </section>
-
-        <!-- Aviso si supera límite referencial de 48h suplementarias al mes -->
-        <div id="alertaLimiteSuplementarias" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3 text-amber-900">
-            <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
-            </svg>
-            <div class="text-xs sm:text-sm">
-                <span class="font-bold">Tope referencial de horas suplementarias:</span> El Art. 55 del Código del Trabajo establece un máximo de 4 horas diarias y 12 horas a la semana (aprox. 48 horas al mes) para horas suplementarias.
-            </div>
-        </div>
-
-        <!-- Formulario y Tabla de Desglose -->
-        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-            <!-- Datos de Entrada -->
-            <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-5">
-                <h2 class="text-base sm:text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">Parámetros de Jornada y Horas</h2>
-
-                <div>
-                    <label for="sueldoMensual" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Sueldo nominal mensual ($)</label>
-                    <div class="relative">
-                        <span class="absolute inset-y-0 left-3 flex items-center text-sm font-bold text-slate-400">$</span>
-                        <input type="number" id="sueldoMensual" min="0" step="10" value="850" class="w-full pl-7 pr-3 py-2.5 text-base font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div>
+                        <label for="sueldoMensual" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Sueldo nominal mensual ($)</label>
+                        <p class="text-[11px] text-slate-500 mb-1.5">Base para calcular valor hora (÷ 240h)</p>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-3 flex items-center text-sm font-bold text-slate-400">$</span>
+                            <input type="number" id="sueldoMensual" min="0" step="0.01" value="" class="w-full pl-7 pr-3 py-2 text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                        </div>
                     </div>
-                </div>
-
-                <div>
-                    <label for="horasNocturnas" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                        Jornada nocturna ordinaria (+25% recargo)
-                    </label>
-                    <p class="text-[11px] text-slate-500 mb-1.5">Art. 49: Entre 19h00 y 06h00 dentro de la jornada normal</p>
-                    <input type="number" id="horasNocturnas" min="0" step="0.5" value="0" class="w-full px-3 py-2 text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
-                </div>
-
-                <div>
-                    <label for="horasSuplementarias" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                        Horas suplementarias (+50% recargo)
-                    </label>
-                    <p class="text-[11px] text-slate-500 mb-1.5">Art. 55 num. 2: Horas adicionales diurnas hasta las 24h00</p>
-                    <input type="number" id="horasSuplementarias" min="0" step="0.5" value="10" class="w-full px-3 py-2 text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
-                </div>
-
-                <div>
-                    <label for="horasExtraordinarias" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                        Horas extraordinarias (+100% recargo)
-                    </label>
-                    <p class="text-[11px] text-slate-500 mb-1.5">Art. 55 num. 4: De 00h00 a 06h00, fines de semana o feriados</p>
-                    <input type="number" id="horasExtraordinarias" min="0" step="0.5" value="4" class="w-full px-3 py-2 text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                    <div>
+                        <label for="horasNocturnas" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                            Jornada nocturna (+25%)
+                        </label>
+                        <p class="text-[11px] text-slate-500 mb-1.5">Art. 49: Entre 19h00 y 06h00</p>
+                        <input type="number" id="horasNocturnas" min="0" step="0.5" value="" class="w-full px-3 py-2 text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                    </div>
+                    <div>
+                        <label for="horasSuplementarias" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                            Suplementarias (+50%)
+                        </label>
+                        <p class="text-[11px] text-slate-500 mb-1.5">Art. 55: Diurnas hasta 24h00</p>
+                        <input type="number" id="horasSuplementarias" min="0" step="0.5" value="" class="w-full px-3 py-2 text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                    </div>
+                    <div>
+                        <label for="horasExtraordinarias" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                            Extraordinarias (+100%)
+                        </label>
+                        <p class="text-[11px] text-slate-500 mb-1.5">Art. 55: 00h00–06h00, fines/feriados</p>
+                        <input type="number" id="horasExtraordinarias" min="0" step="0.5" value="" class="w-full px-3 py-2 text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                    </div>
                 </div>
 
                 <div class="pt-3 border-t border-slate-100">
@@ -233,11 +184,84 @@
                 </div>
             </div>
 
+            <div id="alertaValidacion" class="hidden mx-6 mb-4 bg-rose-50 border border-rose-200 rounded-xl p-3.5 text-xs sm:text-sm text-rose-800"></div>
+
+            <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-end">
+                <button type="button" id="btnCalcular" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition-colors cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                    </svg>
+                    Calcular Horas Extras
+                </button>
+            </div>
+        </section>
+
+        <!-- Resultados (ocultos hasta presionar Calcular) -->
+        <div id="resultadosSection" class="hidden space-y-6">
+
+            <!-- KPIs -->
+            <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+                <div class="bg-slate-900 text-white rounded-2xl p-5 shadow-md border border-slate-800 relative overflow-hidden">
+                    <div class="absolute -right-4 -top-4 w-24 h-24 rounded-full bg-emerald-500/10 blur-xl"></div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-300">Neto Adicional</span>
+                        <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-bold">Total</span>
+                    </div>
+                    <p id="kpiNeto" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">$0.00</p>
+                    <p class="mt-1.5 text-xs text-slate-400">Adicional al sueldo base mensual</p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:border-emerald-300 transition-colors">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Bruto Extras</span>
+                        <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">+</span>
+                    </div>
+                    <p id="kpiBruto" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-emerald-700">$0.00</p>
+                    <p class="mt-1.5 text-xs text-slate-500"><strong id="kpiTotalHoras" class="text-slate-700">0</strong> horas registradas</p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:border-rose-300 transition-colors">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Aporte IESS (9.45%)</span>
+                        <span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 text-xs font-bold">-</span>
+                    </div>
+                    <p id="kpiIess" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-rose-600">$0.00</p>
+                    <p class="mt-1.5 text-xs text-slate-500">Sobre recargos y horas extras</p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:border-blue-300 transition-colors">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Valor Hora Ordinaria</span>
+                        <span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-xs font-bold">÷ 240h</span>
+                    </div>
+                    <p id="kpiValorHora" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">$0.00</p>
+                    <p class="mt-1.5 text-xs text-slate-500">Jornada mensual estándar (8h × 30d)</p>
+                </div>
+            </section>
+
+            <!-- Aviso si supera límite referencial de 48h suplementarias al mes -->
+            <div id="alertaLimiteSuplementarias" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3 text-amber-900">
+                <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                </svg>
+                <div class="text-xs sm:text-sm">
+                    <span class="font-bold">Tope referencial de horas suplementarias:</span> El Art. 55 del Código del Trabajo establece un máximo de 4 horas diarias y 12 horas a la semana (aprox. 48 horas al mes) para horas suplementarias.
+                </div>
+            </div>
+
             <!-- Tabla de Desglose -->
-            <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
-                <div class="px-6 py-4 border-b border-slate-100">
-                    <h2 class="text-base sm:text-lg font-bold text-slate-900">Desglose de Horas y Recargos</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Cálculo proporcional sobre base de 240 horas mensuales</p>
+            <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+                <div class="px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-slate-900">Desglose de Horas y Recargos</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Cálculo proporcional sobre base de 240 horas mensuales</p>
+                    </div>
+                    <button type="button" onclick="imprimirResumen()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors cursor-pointer">
+                        <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                        </svg>
+                        Imprimir Resumen
+                    </button>
                 </div>
 
                 <div class="overflow-x-auto flex-1">
@@ -272,8 +296,8 @@
                     <p><strong>Recargo nocturno (+25%):</strong> Si la jornada ordinaria se cumple de noche, el sueldo base ya cubre la hora normal (100%) y se adiciona el 25% de recargo.</p>
                     <p><strong>Total mes referencial (Sueldo base + Neto horas extras):</strong> <strong id="totalMesCombinado" class="text-slate-800">$0.00</strong></p>
                 </div>
-            </div>
-        </section>
+            </section>
+        </div>
 
     </main>
 
@@ -305,9 +329,29 @@
         }).format(Number.isFinite(val) ? val : 0);
 
         let ultimoResumen = null;
+        const btnCalcular = document.getElementById('btnCalcular');
+        const btnImprimir = document.getElementById('btnImprimir');
+        const resultadosSection = document.getElementById('resultadosSection');
+        const alertaValidacion = document.getElementById('alertaValidacion');
+
+        function ocultarResultados() {
+            ultimoResumen = null;
+            resultadosSection.classList.add('hidden');
+            btnImprimir.classList.add('hidden');
+        }
 
         function actualizarCalculo() {
-            const sueldo = Math.max(0, parseFloat(inputs.sueldoMensual.value) || 0);
+            const sueldoRaw = inputs.sueldoMensual.value.trim();
+            if (sueldoRaw === '' || isNaN(parseFloat(sueldoRaw)) || parseFloat(sueldoRaw) < 0) {
+                alertaValidacion.textContent = 'Ingresa el sueldo nominal mensual antes de calcular.';
+                alertaValidacion.classList.remove('hidden');
+                ocultarResultados();
+                return;
+            }
+
+            alertaValidacion.classList.add('hidden');
+
+            const sueldo = parseFloat(sueldoRaw);
             const hNoct = Math.max(0, parseFloat(inputs.horasNocturnas.value) || 0);
             const hSupl = Math.max(0, parseFloat(inputs.horasSuplementarias.value) || 0);
             const hExtr = Math.max(0, parseFloat(inputs.horasExtraordinarias.value) || 0);
@@ -394,6 +438,10 @@
                 sueldoCombinadoNeto,
                 filas
             };
+
+            resultadosSection.classList.remove('hidden');
+            btnImprimir.classList.remove('hidden');
+            generarResumenImpresion();
         }
 
         function generarResumenImpresion() {
@@ -500,13 +548,18 @@
 
         window.addEventListener('beforeprint', generarResumenImpresion);
 
-        Object.values(inputs).forEach(el => {
-            el.addEventListener('input', actualizarCalculo);
-            el.addEventListener('change', actualizarCalculo);
-        });
+        btnCalcular.addEventListener('click', actualizarCalculo);
 
-        actualizarCalculo();
-        generarResumenImpresion();
+        Object.values(inputs).forEach(el => {
+            el.addEventListener('input', () => {
+                alertaValidacion.classList.add('hidden');
+                ocultarResultados();
+            });
+            el.addEventListener('change', () => {
+                alertaValidacion.classList.add('hidden');
+                ocultarResultados();
+            });
+        });
     </script>
 </body>
 </html>

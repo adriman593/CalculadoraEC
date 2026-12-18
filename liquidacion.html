@@ -125,7 +125,7 @@
                     <a href="decimos_fondos.html" class="px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-700/70 transition-colors">Décimos y Fondos</a>
                     <a href="horas_extras.html" class="px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-700/70 transition-colors">Horas Extras</a>
                 </nav>
-                <button type="button" onclick="imprimirResumen()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition-colors cursor-pointer" title="Imprimir resumen en tabla (1 hoja)">
+                <button id="btnImprimir" type="button" onclick="imprimirResumen()" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition-colors cursor-pointer" title="Imprimir resumen en tabla (1 hoja)">
                     <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
                     </svg>
@@ -138,86 +138,28 @@
     <!-- Contenido principal -->
     <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 no-print">
 
-        <!-- Tarjetas de Resumen (KPIs) -->
-        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-            <!-- Total Neto a Recibir -->
-            <div class="bg-slate-900 text-white rounded-2xl p-5 shadow-md border border-slate-800 relative overflow-hidden">
-                <div class="absolute -right-4 -top-4 w-24 h-24 rounded-full bg-emerald-500/10 blur-xl"></div>
-                <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-300">Neto a Recibir</span>
-                    <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-bold">Total</span>
+        <!-- Panel de Datos de Entrada -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="p-6 sm:p-8 space-y-6">
+                <div class="border-b border-slate-100 pb-3">
+                    <h2 class="text-base sm:text-lg font-bold text-slate-900">Datos de la Relación Laboral</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Ingresa manualmente las fechas y valores del trabajador y presiona Calcular.</p>
                 </div>
-                <p id="kpiNeto" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">$0.00</p>
-                <p id="kpiCausaLabel" class="mt-1.5 text-xs text-slate-400">Renuncia / Desahucio</p>
-            </div>
 
-            <!-- Total Ingresos -->
-            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:border-emerald-300 transition-colors">
-                <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Ingresos</span>
-                    <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">+</span>
-                </div>
-                <p id="kpiIngresos" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-emerald-700">$0.00</p>
-                <p class="mt-1.5 text-xs text-slate-500">Beneficios + Indemnizaciones</p>
-            </div>
-
-            <!-- Total Descuentos -->
-            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:border-rose-300 transition-colors">
-                <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Descuentos</span>
-                    <span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 text-xs font-bold">-</span>
-                </div>
-                <p id="kpiDescuentos" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-rose-600">$0.00</p>
-                <p class="mt-1.5 text-xs text-slate-500">IESS personal y otros</p>
-            </div>
-
-            <!-- Tiempo de Servicio -->
-            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:border-blue-300 transition-colors">
-                <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Tiempo de Servicio</span>
-                    <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-xs font-bold">Antigüedad</span>
-                </div>
-                <p id="kpiTiempoServicio" class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 leading-tight">0 años, 0 meses, 0 días</p>
-                <p id="kpiAniosComputables" class="mt-1.5 text-xs text-slate-500">
-                    Años completos: <strong class="text-slate-700">0</strong> • Con fracción: <strong class="text-slate-700">0</strong>
-                </p>
-            </div>
-        </section>
-
-        <!-- Aviso de error de fechas si fechaSalida < fechaIngreso -->
-        <div id="alertaFechas" class="hidden bg-rose-50 border border-rose-200 rounded-2xl p-4 flex items-center gap-3 text-rose-800 text-sm">
-            <svg class="w-5 h-5 text-rose-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-            </svg>
-            <span>La <strong>fecha de salida</strong> no puede ser anterior a la <strong>fecha de ingreso</strong>. Ajusta las fechas para ver el cálculo correcto.</span>
-        </div>
-
-        <!-- Formulario y Tabla de Desglose -->
-        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            
-            <!-- Panel de Datos de Entrada -->
-            <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-5">
-                <h2 class="text-base sm:text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">Datos de la Relación Laboral</h2>
-
-                <!-- Fechas -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                     <div>
                         <label for="fechaIngreso" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Fecha de ingreso</label>
-                        <input type="date" id="fechaIngreso" class="w-full px-3 py-2 text-sm font-semibold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                        <input type="date" id="fechaIngreso" value="" class="w-full px-3 py-2 text-sm font-semibold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
                     </div>
                     <div>
                         <label for="fechaSalida" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Fecha de salida</label>
-                        <input type="date" id="fechaSalida" class="w-full px-3 py-2 text-sm font-semibold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                        <input type="date" id="fechaSalida" value="" class="w-full px-3 py-2 text-sm font-semibold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
                     </div>
-                </div>
-
-                <!-- Remuneración y SBU -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label for="remuneracion" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Última remuneración ($)</label>
                         <div class="relative">
                             <span class="absolute inset-y-0 left-3 flex items-center text-sm font-bold text-slate-400">$</span>
-                            <input type="number" id="remuneracion" min="0" step="10" value="850" class="w-full pl-7 pr-3 py-2 text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                            <input type="number" id="remuneracion" min="0" step="0.01" value="" class="w-full pl-7 pr-3 py-2 text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
                         </div>
                     </div>
                     <div>
@@ -229,72 +171,141 @@
                     </div>
                 </div>
 
-                <!-- Causa de terminación -->
-                <div>
-                    <label for="causaTerminacion" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Causa de terminación</label>
-                    <select id="causaTerminacion" class="w-full px-3 py-2.5 text-sm font-semibold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 cursor-pointer">
-                        <option value="desahucio">Renuncia voluntaria / Desahucio (Art. 185)</option>
-                        <option value="despido">Despido intempestivo (Art. 188 + Art. 185)</option>
-                        <option value="vistoBueno">Visto bueno / Sin indemnización</option>
-                    </select>
-                </div>
-
-                <!-- Sueldo/Quincena por cobrar y Vacaciones (solo manual) -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div>
+                        <label for="causaTerminacion" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Causa de terminación</label>
+                        <select id="causaTerminacion" class="w-full px-3 py-2 text-sm font-semibold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 cursor-pointer">
+                            <option value="desahucio">Renuncia voluntaria / Desahucio (Art. 185)</option>
+                            <option value="despido">Despido intempestivo (Art. 188 + Art. 185)</option>
+                            <option value="vistoBueno">Visto bueno / Sin indemnización</option>
+                        </select>
+                    </div>
                     <div>
                         <label for="pagoPendiente" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Sueldo / Quincena por cobrar</label>
                         <select id="pagoPendiente" class="w-full px-3 py-2 text-sm font-semibold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 cursor-pointer">
                             <option value="0">Ninguno ($0)</option>
-                            <option value="0.5" selected>Quincena por cobrar (50%)</option>
+                            <option value="0.5">Quincena por cobrar (50%)</option>
                             <option value="1">Sueldo completo (100%)</option>
                         </select>
                     </div>
                     <div>
                         <label for="diasVacaciones" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Días vacaciones</label>
-                        <input type="number" id="diasVacaciones" min="0" step="0.5" value="15" class="w-full px-3 py-2 text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                        <input type="number" id="diasVacaciones" min="0" step="0.5" value="" class="w-full px-3 py-2 text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                    </div>
+                    <div>
+                        <label for="otrosDescuentos" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Otros descuentos / Anticipos ($)</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-3 flex items-center text-sm font-bold text-slate-400">$</span>
+                            <input type="number" id="otrosDescuentos" min="0" step="0.01" value="" class="w-full pl-7 pr-3 py-2 text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20">
+                        </div>
                     </div>
                 </div>
 
-                <!-- Región Décimo Cuarto -->
-                <div>
-                    <label for="regionD14" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Región para Décimo Cuarto Sueldo</label>
-                    <select id="regionD14" class="w-full px-3 py-2 text-sm font-semibold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 cursor-pointer">
-                        <option value="costa">Costa e Insular (Marzo 1 - Febrero 28)</option>
-                        <option value="sierra">Sierra y Amazonía (Agosto 1 - Julio 31)</option>
-                    </select>
-                </div>
-
-                <!-- Checkboxes de mensualización e IESS -->
-                <div class="pt-3 border-t border-slate-100 space-y-2.5">
-                    <label class="flex items-center gap-2.5 cursor-pointer text-sm text-slate-700">
-                        <input type="checkbox" id="d13Mensualizado" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500">
-                        <span>Décimo Tercero mensualizado (no incluir)</span>
-                    </label>
-                    <label class="flex items-center gap-2.5 cursor-pointer text-sm text-slate-700">
-                        <input type="checkbox" id="d14Mensualizado" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500">
-                        <span>Décimo Cuarto mensualizado (no incluir)</span>
-                    </label>
-                    <label class="flex items-center gap-2.5 cursor-pointer text-sm text-slate-700">
-                        <input type="checkbox" id="aplicarIess" checked class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500">
-                        <span>Aplicar aporte personal IESS (9.45% sobre sueldo pendiente)</span>
-                    </label>
-                </div>
-
-                <!-- Otros descuentos -->
-                <div>
-                    <label for="otrosDescuentos" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Otros descuentos / Anticipos ($)</label>
-                    <div class="relative">
-                        <span class="absolute inset-y-0 left-3 flex items-center text-sm font-bold text-slate-400">$</span>
-                        <input type="number" id="otrosDescuentos" min="0" step="1" value="0" class="w-full pl-7 pr-3 py-2 text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 pt-3 border-t border-slate-100 items-start">
+                    <div class="lg:col-span-5">
+                        <label for="regionD14" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Región para Décimo Cuarto Sueldo</label>
+                        <select id="regionD14" class="w-full px-3 py-2 text-sm font-semibold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 cursor-pointer">
+                            <option value="costa">Costa e Insular (Marzo 1 - Febrero 28)</option>
+                            <option value="sierra">Sierra y Amazonía (Agosto 1 - Julio 31)</option>
+                        </select>
+                    </div>
+                    <div class="lg:col-span-7 space-y-2 pt-1">
+                        <label class="flex items-center gap-2.5 cursor-pointer text-sm text-slate-700">
+                            <input type="checkbox" id="d13Mensualizado" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500">
+                            <span>Décimo Tercero mensualizado (no incluir)</span>
+                        </label>
+                        <label class="flex items-center gap-2.5 cursor-pointer text-sm text-slate-700">
+                            <input type="checkbox" id="d14Mensualizado" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500">
+                            <span>Décimo Cuarto mensualizado (no incluir)</span>
+                        </label>
+                        <label class="flex items-center gap-2.5 cursor-pointer text-sm text-slate-700">
+                            <input type="checkbox" id="aplicarIess" checked class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500">
+                            <span>Aplicar aporte personal IESS (9.45% sobre sueldo pendiente)</span>
+                        </label>
                     </div>
                 </div>
             </div>
 
+            <!-- Aviso de validación -->
+            <div id="alertaFechas" class="hidden mx-6 mb-4 bg-rose-50 border border-rose-200 rounded-xl p-3.5 flex items-center gap-3 text-rose-800 text-xs sm:text-sm">
+                <svg class="w-5 h-5 text-rose-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <span id="alertaFechasTexto">Verifica los datos ingresados.</span>
+            </div>
+
+            <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-end">
+                <button type="button" id="btnCalcular" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition-colors cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                    </svg>
+                    Calcular Liquidación
+                </button>
+            </div>
+        </section>
+
+        <!-- Resultados (ocultos hasta presionar Calcular) -->
+        <div id="resultadosSection" class="hidden space-y-6">
+
+            <!-- Tarjetas de Resumen (KPIs) -->
+            <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+                <!-- Total Neto a Recibir -->
+                <div class="bg-slate-900 text-white rounded-2xl p-5 shadow-md border border-slate-800 relative overflow-hidden">
+                    <div class="absolute -right-4 -top-4 w-24 h-24 rounded-full bg-emerald-500/10 blur-xl"></div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-300">Neto a Recibir</span>
+                        <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-bold">Total</span>
+                    </div>
+                    <p id="kpiNeto" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">$0.00</p>
+                    <p id="kpiCausaLabel" class="mt-1.5 text-xs text-slate-400">Renuncia / Desahucio</p>
+                </div>
+
+                <!-- Total Ingresos -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:border-emerald-300 transition-colors">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Ingresos</span>
+                        <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">+</span>
+                    </div>
+                    <p id="kpiIngresos" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-emerald-700">$0.00</p>
+                    <p class="mt-1.5 text-xs text-slate-500">Beneficios + Indemnizaciones</p>
+                </div>
+
+                <!-- Total Descuentos -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:border-rose-300 transition-colors">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Descuentos</span>
+                        <span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 text-xs font-bold">-</span>
+                    </div>
+                    <p id="kpiDescuentos" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-rose-600">$0.00</p>
+                    <p class="mt-1.5 text-xs text-slate-500">IESS personal y otros</p>
+                </div>
+
+                <!-- Tiempo de Servicio -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:border-blue-300 transition-colors">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Tiempo de Servicio</span>
+                        <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-xs font-bold">Antigüedad</span>
+                    </div>
+                    <p id="kpiTiempoServicio" class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 leading-tight">0 años, 0 meses, 0 días</p>
+                    <p id="kpiAniosComputables" class="mt-1.5 text-xs text-slate-500">
+                        Años completos: <strong class="text-slate-700">0</strong> • Con fracción: <strong class="text-slate-700">0</strong>
+                    </p>
+                </div>
+            </section>
+
             <!-- Tabla de Desglose de Liquidación -->
-            <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
-                <div class="px-6 py-4 border-b border-slate-100">
-                    <h2 class="text-base sm:text-lg font-bold text-slate-900">Desglose Estimado del Acta de Finiquito</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Cálculo referencial basado en los parámetros ingresados</p>
+            <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+                <div class="px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-slate-900">Desglose Estimado del Acta de Finiquito</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Cálculo referencial basado en los parámetros ingresados</p>
+                    </div>
+                    <button type="button" onclick="imprimirResumen()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors cursor-pointer">
+                        <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                        </svg>
+                        Imprimir Resumen
+                    </button>
                 </div>
 
                 <div class="overflow-x-auto flex-1">
@@ -306,9 +317,7 @@
                                 <th class="py-3 px-4 font-semibold text-right">Valor</th>
                             </tr>
                         </thead>
-                        <tbody id="tablaDesgloseBody" class="divide-y divide-slate-100 text-sm">
-                            <!-- Generado por JavaScript -->
-                        </tbody>
+                        <tbody id="tablaDesgloseBody" class="divide-y divide-slate-100 text-sm"></tbody>
                         <tfoot>
                             <tr class="bg-slate-900 text-white font-bold text-sm sm:text-base">
                                 <td class="py-4 px-4" colspan="2">TOTAL NETO A RECIBIR</td>
@@ -321,8 +330,8 @@
                 <div class="p-4 bg-slate-50 border-t border-slate-100 text-xs text-slate-500 leading-relaxed">
                     <strong>Nota legal:</strong> Esta herramienta es una simulación referencial conforme al Código del Trabajo del Ecuador (Arts. 111, 113, 185 y 188). El cálculo oficial definitivo debe generarse y registrarse en el portal del <strong>Ministerio del Trabajo (SUT)</strong>.
                 </div>
-            </div>
-        </section>
+            </section>
+        </div>
 
     </main>
 
@@ -410,33 +419,56 @@
         };
 
         let ultimoResumen = null;
+        const btnCalcular = document.getElementById('btnCalcular');
+        const btnImprimir = document.getElementById('btnImprimir');
+        const resultadosSection = document.getElementById('resultadosSection');
 
         function limpiarResultados() {
             ultimoResumen = null;
-            document.getElementById('kpiNeto').textContent = formatUSD(0);
-            document.getElementById('kpiIngresos').textContent = formatUSD(0);
-            document.getElementById('kpiDescuentos').textContent = formatUSD(0);
-            document.getElementById('footNeto').textContent = formatUSD(0);
-            document.getElementById('kpiTiempoServicio').textContent = '0 año(s), 0 mes(es), 0 día(s)';
-            document.getElementById('kpiAniosComputables').innerHTML = 'Años completos: <strong class="text-slate-700">0</strong> • Con fracción: <strong class="text-slate-700">0</strong>';
-            document.getElementById('tablaDesgloseBody').innerHTML = '';
+            resultadosSection.classList.add('hidden');
+            btnImprimir.classList.add('hidden');
         }
 
         function actualizarCalculo() {
             const inicio = parseLocalDate(inputs.fechaIngreso.value);
             const fin = parseLocalDate(inputs.fechaSalida.value);
             const alertaFechas = document.getElementById('alertaFechas');
+            const alertaTexto = document.getElementById('alertaFechasTexto');
 
-            if (!inicio || !fin || fin < inicio) {
+            if (!inicio || !fin) {
+                alertaTexto.innerHTML = 'Ingresa la <strong>fecha de ingreso</strong> y la <strong>fecha de salida</strong> para calcular.';
                 alertaFechas.classList.remove('hidden');
                 limpiarResultados();
                 return;
             }
+            if (fin < inicio) {
+                alertaTexto.innerHTML = 'La <strong>fecha de salida</strong> no puede ser anterior a la <strong>fecha de ingreso</strong>.';
+                alertaFechas.classList.remove('hidden');
+                limpiarResultados();
+                return;
+            }
+
+            const sueldoRaw = inputs.remuneracion.value.trim();
+            if (sueldoRaw === '' || isNaN(parseFloat(sueldoRaw)) || parseFloat(sueldoRaw) < 0) {
+                alertaTexto.innerHTML = 'Ingresa la <strong>última remuneración</strong> para calcular la liquidación.';
+                alertaFechas.classList.remove('hidden');
+                limpiarResultados();
+                return;
+            }
+
+            const sbuRaw = parseFloat(inputs.sbu.value);
+            if (!Number.isFinite(sbuRaw) || sbuRaw < 1) {
+                alertaTexto.innerHTML = 'Ingresa un <strong>SBU vigente</strong> válido mayor a $0.';
+                alertaFechas.classList.remove('hidden');
+                limpiarResultados();
+                return;
+            }
+
             alertaFechas.classList.add('hidden');
 
             const tiempo = calcularTiempoServicio(inicio, fin);
-            const sueldo = Math.max(0, parseFloat(inputs.remuneracion.value) || 0);
-            const sbu = Math.max(1, parseFloat(inputs.sbu.value) || 500);
+            const sueldo = parseFloat(sueldoRaw);
+            const sbu = sbuRaw;
             const causa = inputs.causa.value;
             const factorPagoPendiente = parseFloat(inputs.pagoPendiente.value) || 0;
 
@@ -614,6 +646,10 @@
                 totalNeto,
                 filas
             };
+
+            resultadosSection.classList.remove('hidden');
+            btnImprimir.classList.remove('hidden');
+            generarResumenImpresion();
         }
 
         function generarResumenImpresion() {
@@ -746,31 +782,19 @@
 
         window.addEventListener('beforeprint', generarResumenImpresion);
 
-        // Inicializar valores por defecto
-        function inicializarFormulario() {
-            inputs.fechaIngreso.value = '2024-06-01';
-            inputs.fechaSalida.value = '2026-06-15';
-            inputs.remuneracion.value = 850;
-            inputs.sbu.value = 500;
-            inputs.causa.value = 'desahucio';
-            inputs.pagoPendiente.value = '0.5';
-            inputs.diasVacaciones.value = 15;
-            inputs.regionD14.value = 'costa';
-            inputs.d13Mensualizado.checked = false;
-            inputs.d14Mensualizado.checked = false;
-            inputs.aplicarIess.checked = true;
-            inputs.otrosDescuentos.value = 0;
-            actualizarCalculo();
-        }
+        // Botón Calcular y ocultamiento al modificar campos
+        btnCalcular.addEventListener('click', actualizarCalculo);
 
-        // Eventos
         Object.values(inputs).forEach(el => {
-            el.addEventListener('input', actualizarCalculo);
-            el.addEventListener('change', actualizarCalculo);
+            el.addEventListener('input', () => {
+                document.getElementById('alertaFechas').classList.add('hidden');
+                limpiarResultados();
+            });
+            el.addEventListener('change', () => {
+                document.getElementById('alertaFechas').classList.add('hidden');
+                limpiarResultados();
+            });
         });
-
-        // Inicialización por defecto
-        inicializarFormulario();
     </script>
 </body>
 </html>

@@ -123,7 +123,7 @@
                     <a href="decimos_fondos.html" class="px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-700/70 transition-colors">Décimos y Fondos</a>
                     <a href="horas_extras.html" class="px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-700/70 transition-colors">Horas Extras</a>
                 </nav>
-                <button type="button" onclick="imprimirResumen()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition-colors cursor-pointer" title="Imprimir resumen en tabla (1 hoja)">
+                <button id="btnImprimir" type="button" onclick="imprimirResumen()" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition-colors cursor-pointer" title="Imprimir resumen en tabla (1 hoja)">
                     <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
                     </svg>
@@ -136,64 +136,24 @@
     <!-- Contenido principal -->
     <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 no-print">
 
-        <!-- KPIs -->
-        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-            <div class="bg-slate-900 text-white rounded-2xl p-5 shadow-md border border-slate-800 relative overflow-hidden">
-                <div class="absolute -right-4 -top-4 w-24 h-24 rounded-full bg-emerald-500/10 blur-xl"></div>
-                <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-300">Líquido a Recibir</span>
-                    <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-bold">Trabajador</span>
-                </div>
-                <p id="kpiLiquido" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">$0.00</p>
-                <p class="mt-1.5 text-xs text-slate-400">Neto mensual depositado</p>
-            </div>
-
-            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:border-rose-300 transition-colors">
-                <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Descuentos Rol</span>
-                    <span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 text-xs font-bold">IESS + Otros</span>
-                </div>
-                <p id="kpiDescuentos" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-rose-600">$0.00</p>
-                <p class="mt-1.5 text-xs text-slate-500">Aporte personal 9.45%: <strong id="kpiIessPersonal" class="text-slate-700">$0.00</strong></p>
-            </div>
-
-            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:border-blue-300 transition-colors">
-                <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Costo Mensual Empresa</span>
-                    <span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-xs font-bold">Total</span>
-                </div>
-                <p id="kpiCostoMensual" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">$0.00</p>
-                <p class="mt-1.5 text-xs text-slate-500">Sobrecarga laboral: <strong id="kpiPorcentajeCarga" class="text-blue-700">0%</strong> sobre base</p>
-            </div>
-
-            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:border-emerald-300 transition-colors">
-                <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Costo Anual Empresa</span>
-                    <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">12 meses</span>
-                </div>
-                <p id="kpiCostoAnual" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-emerald-700">$0.00</p>
-                <p class="mt-1.5 text-xs text-slate-500">Incluye provisiones y aportes</p>
-            </div>
-        </section>
-
-        <!-- Formulario y Tablas -->
-        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-            <!-- Panel de Parámetros -->
-            <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-5">
-                <h2 class="text-base sm:text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">Parámetros del Trabajador</h2>
-
-                <div>
-                    <label for="nombreEmpleado" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Nombre / Cargo (opcional)</label>
-                    <input type="text" id="nombreEmpleado" value="Colaborador General" class="w-full px-3 py-2 text-sm font-semibold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+        <!-- Panel de Parámetros -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="p-6 sm:p-8 space-y-5">
+                <div class="border-b border-slate-100 pb-3">
+                    <h2 class="text-base sm:text-lg font-bold text-slate-900">Parámetros del Trabajador</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Ingresa manualmente la información salarial del trabajador y presiona Calcular.</p>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label for="nombreEmpleado" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Nombre / Cargo (opcional)</label>
+                        <input type="text" id="nombreEmpleado" value="" class="w-full px-3 py-2 text-sm font-semibold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                    </div>
                     <div>
                         <label for="sueldoBase" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Sueldo nominal ($)</label>
                         <div class="relative">
                             <span class="absolute inset-y-0 left-3 flex items-center text-sm font-bold text-slate-400">$</span>
-                            <input type="number" id="sueldoBase" min="0" step="10" value="850" class="w-full pl-7 pr-3 py-2 text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                            <input type="number" id="sueldoBase" min="0" step="0.01" value="" class="w-full pl-7 pr-3 py-2 text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
                         </div>
                     </div>
                     <div>
@@ -205,41 +165,38 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <div>
                         <label for="ingresosGravables" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Comisiones / Horas extras ($)</label>
                         <div class="relative">
                             <span class="absolute inset-y-0 left-3 flex items-center text-sm font-bold text-slate-400">$</span>
-                            <input type="number" id="ingresosGravables" min="0" step="5" value="0" class="w-full pl-7 pr-3 py-2 text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                            <input type="number" id="ingresosGravables" min="0" step="0.01" value="" class="w-full pl-7 pr-3 py-2 text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
                         </div>
                     </div>
                     <div>
                         <label for="bonoNoGravable" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Alimentación / Viáticos ($)</label>
                         <div class="relative">
                             <span class="absolute inset-y-0 left-3 flex items-center text-sm font-bold text-slate-400">$</span>
-                            <input type="number" id="bonoNoGravable" min="0" step="5" value="0" class="w-full pl-7 pr-3 py-2 text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                            <input type="number" id="bonoNoGravable" min="0" step="0.01" value="" class="w-full pl-7 pr-3 py-2 text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
                         </div>
                     </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label for="prestamosIess" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Préstamos IESS ($)</label>
                         <div class="relative">
                             <span class="absolute inset-y-0 left-3 flex items-center text-sm font-bold text-slate-400">$</span>
-                            <input type="number" id="prestamosIess" min="0" step="5" value="0" class="w-full pl-7 pr-3 py-2 text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20">
+                            <input type="number" id="prestamosIess" min="0" step="0.01" value="" class="w-full pl-7 pr-3 py-2 text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20">
                         </div>
                     </div>
                     <div>
                         <label for="otrosDescuentos" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Anticipos / Otros desc. ($)</label>
                         <div class="relative">
                             <span class="absolute inset-y-0 left-3 flex items-center text-sm font-bold text-slate-400">$</span>
-                            <input type="number" id="otrosDescuentos" min="0" step="5" value="0" class="w-full pl-7 pr-3 py-2 text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20">
+                            <input type="number" id="otrosDescuentos" min="0" step="0.01" value="" class="w-full pl-7 pr-3 py-2 text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20">
                         </div>
                     </div>
                 </div>
 
-                <div class="pt-3 border-t border-slate-100 space-y-2.5">
+                <div class="pt-3 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-2.5">
                     <label class="flex items-center gap-2.5 cursor-pointer text-sm text-slate-700">
                         <input type="checkbox" id="d13Mensual" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500">
                         <span>Mensualizar Décimo Tercer Sueldo (8.33%)</span>
@@ -252,16 +209,80 @@
                         <input type="checkbox" id="tieneFondosReserva" checked class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500">
                         <span>Aplica Fondos de Reserva (desde el mes 13 — 8.33%)</span>
                     </label>
-                    <label class="flex items-center gap-2.5 cursor-pointer text-sm text-slate-700 pl-6">
+                    <label class="flex items-center gap-2.5 cursor-pointer text-sm text-slate-700">
                         <input type="checkbox" id="frMensual" checked class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500">
                         <span>Pagar Fondos de Reserva en rol mensual</span>
                     </label>
                 </div>
             </div>
 
-            <!-- Desglose Dual: Rol del Trabajador y Costo Empresa -->
-            <div class="lg:col-span-7 space-y-6">
+            <div id="alertaValidacion" class="hidden mx-6 mb-4 bg-rose-50 border border-rose-200 rounded-xl p-3.5 text-xs sm:text-sm text-rose-800"></div>
 
+            <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-end">
+                <button type="button" id="btnCalcular" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition-colors cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                    </svg>
+                    Calcular Rol y Costo
+                </button>
+            </div>
+        </section>
+
+        <!-- Resultados (ocultos hasta presionar Calcular) -->
+        <div id="resultadosSection" class="hidden space-y-6">
+
+            <!-- KPIs -->
+            <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+                <div class="bg-slate-900 text-white rounded-2xl p-5 shadow-md border border-slate-800 relative overflow-hidden">
+                    <div class="absolute -right-4 -top-4 w-24 h-24 rounded-full bg-emerald-500/10 blur-xl"></div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-300">Líquido a Recibir</span>
+                        <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-bold">Trabajador</span>
+                    </div>
+                    <p id="kpiLiquido" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">$0.00</p>
+                    <p class="mt-1.5 text-xs text-slate-400">Neto mensual depositado</p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:border-rose-300 transition-colors">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Descuentos Rol</span>
+                        <span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 text-xs font-bold">IESS + Otros</span>
+                    </div>
+                    <p id="kpiDescuentos" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-rose-600">$0.00</p>
+                    <p class="mt-1.5 text-xs text-slate-500">Aporte personal 9.45%: <strong id="kpiIessPersonal" class="text-slate-700">$0.00</strong></p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:border-blue-300 transition-colors">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Costo Mensual Empresa</span>
+                        <span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-xs font-bold">Total</span>
+                    </div>
+                    <p id="kpiCostoMensual" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">$0.00</p>
+                    <p class="mt-1.5 text-xs text-slate-500">Sobrecarga laboral: <strong id="kpiPorcentajeCarga" class="text-blue-700">0%</strong> sobre base</p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:border-emerald-300 transition-colors">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Costo Anual Empresa</span>
+                        <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">12 meses</span>
+                    </div>
+                    <p id="kpiCostoAnual" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-emerald-700">$0.00</p>
+                    <p class="mt-1.5 text-xs text-slate-500">Incluye provisiones y aportes</p>
+                </div>
+            </section>
+
+            <!-- Barra de acción de impresión -->
+            <div class="flex justify-end">
+                <button type="button" onclick="imprimirResumen()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors cursor-pointer">
+                    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                    </svg>
+                    Imprimir Resumen
+                </button>
+            </div>
+
+            <!-- Desglose Dual: Rol del Trabajador y Costo Empresa -->
+            <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <!-- Tabla 1: Rol del Trabajador -->
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
                     <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
@@ -296,7 +317,7 @@
                     <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
                         <div>
                             <h2 class="text-base sm:text-lg font-bold text-slate-900">2. Costo Real para el Empleador</h2>
-                            <p class="text-xs text-slate-500 mt-0.5">Incluye aporte patronal IESS (12.15%) y provisiones legales de beneficios</p>
+                            <p class="text-xs text-slate-500 mt-0.5">Incluye aporte patronal IESS (12.15%) y provisiones legales</p>
                         </div>
                         <span class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold">Empresa</span>
                     </div>
@@ -319,9 +340,8 @@
                         </table>
                     </div>
                 </div>
-
-            </div>
-        </section>
+            </section>
+        </div>
 
         <!-- Nota legal -->
         <section class="bg-slate-800/5 border border-slate-200 rounded-2xl p-5 flex items-start gap-4">
@@ -378,16 +398,18 @@
             .replace(/"/g, '&quot;');
 
         let ultimoEstado = null;
+        const btnCalcular = document.getElementById('btnCalcular');
+        const btnImprimir = document.getElementById('btnImprimir');
+        const resultadosSection = document.getElementById('resultadosSection');
+        const alertaValidacion = document.getElementById('alertaValidacion');
 
-        function actualizarCalculo() {
-            const nombre = inputs.nombreEmpleado.value.trim() || 'Colaborador';
-            const sueldo = Math.max(0, parseFloat(inputs.sueldoBase.value) || 0);
-            const sbu = Math.max(1, parseFloat(inputs.sbu.value) || 500);
-            const gravables = Math.max(0, parseFloat(inputs.ingresosGravables.value) || 0);
-            const noGravables = Math.max(0, parseFloat(inputs.bonoNoGravable.value) || 0);
-            const prestamos = Math.max(0, parseFloat(inputs.prestamosIess.value) || 0);
-            const otrosDesc = Math.max(0, parseFloat(inputs.otrosDescuentos.value) || 0);
+        function ocultarResultados() {
+            ultimoEstado = null;
+            resultadosSection.classList.add('hidden');
+            btnImprimir.classList.add('hidden');
+        }
 
+        function actualizarEstadoCheckboxFR() {
             const aplicaFR = inputs.tieneFondosReserva.checked;
             inputs.frMensual.disabled = !aplicaFR;
             if (!aplicaFR) {
@@ -395,6 +417,36 @@
             } else {
                 inputs.frMensual.parentElement.classList.remove('opacity-50');
             }
+        }
+
+        function actualizarCalculo() {
+            const sueldoRaw = inputs.sueldoBase.value.trim();
+            if (sueldoRaw === '' || isNaN(parseFloat(sueldoRaw)) || parseFloat(sueldoRaw) < 0) {
+                alertaValidacion.textContent = 'Ingresa un sueldo nominal válido antes de calcular.';
+                alertaValidacion.classList.remove('hidden');
+                ocultarResultados();
+                return;
+            }
+            const sbuRaw = parseFloat(inputs.sbu.value);
+            if (!Number.isFinite(sbuRaw) || sbuRaw < 1) {
+                alertaValidacion.textContent = 'Ingresa un SBU vigente válido mayor a $0.';
+                alertaValidacion.classList.remove('hidden');
+                ocultarResultados();
+                return;
+            }
+
+            alertaValidacion.classList.add('hidden');
+
+            const nombre = inputs.nombreEmpleado.value.trim() || 'Colaborador';
+            const sueldo = parseFloat(sueldoRaw);
+            const sbu = sbuRaw;
+            const gravables = Math.max(0, parseFloat(inputs.ingresosGravables.value) || 0);
+            const noGravables = Math.max(0, parseFloat(inputs.bonoNoGravable.value) || 0);
+            const prestamos = Math.max(0, parseFloat(inputs.prestamosIess.value) || 0);
+            const otrosDesc = Math.max(0, parseFloat(inputs.otrosDescuentos.value) || 0);
+
+            const aplicaFR = inputs.tieneFondosReserva.checked;
+            actualizarEstadoCheckboxFR();
 
             const baseIess = sueldo + gravables;
 
@@ -485,6 +537,10 @@
                 filasRol,
                 filasCosto
             };
+
+            resultadosSection.classList.remove('hidden');
+            btnImprimir.classList.remove('hidden');
+            generarResumenImpresion();
         }
 
         function generarResumenImpresion() {
@@ -588,13 +644,22 @@
 
         window.addEventListener('beforeprint', generarResumenImpresion);
 
+        btnCalcular.addEventListener('click', actualizarCalculo);
+
         Object.values(inputs).forEach(el => {
-            el.addEventListener('input', actualizarCalculo);
-            el.addEventListener('change', actualizarCalculo);
+            el.addEventListener('input', () => {
+                alertaValidacion.classList.add('hidden');
+                actualizarEstadoCheckboxFR();
+                ocultarResultados();
+            });
+            el.addEventListener('change', () => {
+                alertaValidacion.classList.add('hidden');
+                actualizarEstadoCheckboxFR();
+                ocultarResultados();
+            });
         });
 
-        actualizarCalculo();
-        generarResumenImpresion();
+        actualizarEstadoCheckboxFR();
     </script>
 </body>
 </html>
