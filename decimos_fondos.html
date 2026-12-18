@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Décimos y Fondos de Reserva Ecuador</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#152033',
+                            900: '#0f172a',
+                        },
+                        emerald: {
+                            500: '#10b981',
+                            600: '#059669',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+        }
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+        .print-only {
+            display: none;
+        }
+        @page {
+            size: letter portrait;
+            margin: 10mm 12mm;
+        }
+        @media print {
+            html, body {
+                background-color: #ffffff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .print-table {
+                width: 100%;
+                border-collapse: collapse;
+                font-size: 10.5px;
+            }
+            .print-table th,
+            .print-table td {
+                border: 1px solid #cbd5e1;
+                padding: 5px 8px;
+            }
+            .print-table th {
+                background-color: #f1f5f9 !important;
+                color: #334155 !important;
+                font-weight: 700;
+                text-transform: uppercase;
+                font-size: 9.5px;
+                letter-spacing: 0.03em;
+            }
+            .print-total-row td {
+                background-color: #0f172a !important;
+                color: #ffffff !important;
+                font-weight: 800;
+                border-color: #0f172a !important;
+            }
+            .print-avoid-break {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Encabezado principal -->
+    <header class="bg-slate-900 text-white shadow-lg border-b border-slate-800 no-print">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center shrink-0">
+                    <svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Décimos y Fondos de Reserva</h1>
+                    <p class="text-slate-400 text-xs sm:text-sm">Cálculo de 13.º sueldo, 14.º sueldo y 8.33% de fondos de reserva (mensual vs. acumulado)</p>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 self-start lg:self-auto">
+                <nav aria-label="Navegación de plataformas" class="inline-flex flex-wrap items-center gap-1 bg-slate-800/80 border border-slate-700 rounded-xl p-1 text-xs font-semibold">
+                    <a href="index.html" class="px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-700/70 transition-colors">← Portal</a>
+                    <a href="utilidad.html" class="px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-700/70 transition-colors">Utilidades</a>
+                    <a href="liquidacion.html" class="px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-700/70 transition-colors">Liquidación</a>
+                    <a href="rol_pagos.html" class="px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-700/70 transition-colors">Rol de Pagos</a>
+                    <span class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white">Décimos y Fondos</span>
+                    <a href="horas_extras.html" class="px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-700/70 transition-colors">Horas Extras</a>
+                </nav>
+                <button type="button" onclick="imprimirResumen()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition-colors cursor-pointer" title="Imprimir resumen en tabla (1 hoja)">
+                    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                    </svg>
+                    Imprimir
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenido principal -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 no-print">
+
+        <!-- KPIs -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+            <div class="bg-slate-900 text-white rounded-2xl p-5 shadow-md border border-slate-800 relative overflow-hidden">
+                <div class="absolute -right-4 -top-4 w-24 h-24 rounded-full bg-emerald-500/10 blur-xl"></div>
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-300">Total Mensualizado</span>
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-bold">Rol/Mes</span>
+                </div>
+                <p id="kpiTotalMensual" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">$0.00</p>
+                <p class="mt-1.5 text-xs text-slate-400">Si mensualiza los 3 beneficios</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:border-emerald-300 transition-colors">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Décimo Tercero</span>
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">Art. 111</span>
+                </div>
+                <p id="kpiD13Anual" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-emerald-700">$0.00</p>
+                <p class="mt-1.5 text-xs text-slate-500">Mensual: <strong id="kpiD13Mensual" class="text-slate-700">$0.00</strong></p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:border-blue-300 transition-colors">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Décimo Cuarto</span>
+                    <span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-xs font-bold">Art. 113</span>
+                </div>
+                <p id="kpiD14Anual" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">$0.00</p>
+                <p class="mt-1.5 text-xs text-slate-500">Mensual: <strong id="kpiD14Mensual" class="text-slate-700">$0.00</strong></p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:border-amber-300 transition-colors">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Fondos de Reserva</span>
+                    <span id="badgeEstadoFR" class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">8.33%</span>
+                </div>
+                <p id="kpiFRAnual" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">$0.00</p>
+                <p id="subtextFR" class="mt-1.5 text-xs text-slate-500">Mensual: <strong id="kpiFRMensual" class="text-slate-700">$0.00</strong></p>
+            </div>
+        </section>
+
+        <!-- Aviso si tiene menos de 13 meses -->
+        <div id="alertaPrimerAnio" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3 text-amber-900">
+            <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+            </svg>
+            <div class="text-xs sm:text-sm">
+                <span class="font-bold">Antigüedad menor a 13 meses:</span> Según el Art. 196 del Código del Trabajo, el derecho a percibir <strong>Fondos de Reserva (8.33%)</strong> inicia a partir del <strong>mes 13</strong> de servicio continuo con el mismo empleador.
+            </div>
+        </div>
+
+        <!-- Formulario y Tabla Comparativa -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- Datos de Entrada -->
+            <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-5">
+                <h2 class="text-base sm:text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">Datos Base de Cálculo</h2>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="sueldoMensual" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Sueldo mensual ($)</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-3 flex items-center text-sm font-bold text-slate-400">$</span>
+                            <input type="number" id="sueldoMensual" min="0" step="10" value="850" class="w-full pl-7 pr-3 py-2 text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="ingresosExtras" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Comisiones / Extras mes ($)</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-3 flex items-center text-sm font-bold text-slate-400">$</span>
+                            <input type="number" id="ingresosExtras" min="0" step="5" value="0" class="w-full pl-7 pr-3 py-2 text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="sbu" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">SBU vigente ($)</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-3 flex items-center text-sm font-bold text-slate-400">$</span>
+                            <input type="number" id="sbu" min="1" step="1" value="500" class="w-full pl-7 pr-3 py-2 text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="mesesAntiguedad" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Antigüedad (meses)</label>
+                        <input type="number" id="mesesAntiguedad" min="1" max="600" step="1" value="24" class="w-full px-3 py-2 text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="diasD13" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Días período D13 (1-360)</label>
+                        <input type="number" id="diasD13" min="1" max="360" step="1" value="360" class="w-full px-3 py-2 text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                    </div>
+                    <div>
+                        <label for="diasD14" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Días período D14 (1-360)</label>
+                        <input type="number" id="diasD14" min="1" max="360" step="1" value="360" class="w-full px-3 py-2 text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="regionD14" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Región y fecha de pago Décimo Cuarto</label>
+                    <select id="regionD14" class="w-full px-3 py-2 text-sm font-semibold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 cursor-pointer">
+                        <option value="costa">Costa e Insular (Mar–Feb • Pago hasta 15 de marzo)</option>
+                        <option value="sierra">Sierra y Amazonía (Ago–Jul • Pago hasta 15 de agosto)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="modalidadFR" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Modalidad de Fondos de Reserva</label>
+                    <select id="modalidadFR" class="w-full px-3 py-2 text-sm font-semibold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 cursor-pointer">
+                        <option value="mensual">Mensualizado en rol de pagos</option>
+                        <option value="acumulado">Acumulado en cuenta individual del IESS</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Tabla Comparativa -->
+            <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+                <div class="px-6 py-4 border-b border-slate-100">
+                    <h2 class="text-base sm:text-lg font-bold text-slate-900">Comparativa Mensualizado vs. Acumulado</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Proyección según días trabajados en cada período legal y antigüedad</p>
+                </div>
+
+                <div class="overflow-x-auto flex-1">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
+                                <th class="py-3 px-4 font-semibold">Beneficio</th>
+                                <th class="py-3 px-4 font-semibold">Base y Período</th>
+                                <th class="py-3 px-4 font-semibold text-right">Mensual (1/12)</th>
+                                <th class="py-3 px-4 font-semibold text-right">Acumulado / Período</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaBeneficiosBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                        <tfoot>
+                            <tr class="bg-slate-900 text-white font-bold text-sm">
+                                <td class="py-4 px-4" colspan="2">TOTAL BENEFICIOS ADICIONALES</td>
+                                <td id="footMensual" class="py-4 px-4 text-right text-emerald-400">$0.00</td>
+                                <td id="footAnual" class="py-4 px-4 text-right text-emerald-400">$0.00</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <div class="p-4 bg-slate-50 border-t border-slate-100 text-xs text-slate-500 leading-relaxed space-y-1">
+                    <p><strong>Décimo Tercero:</strong> Pago acumulado hasta el <strong>24 de diciembre</strong> (período Dic 1 – Nov 30).</p>
+                    <p><strong>Décimo Cuarto:</strong> Pago acumulado hasta el <strong>15 de marzo</strong> (Costa) o <strong>15 de agosto</strong> (Sierra).</p>
+                    <p><strong>Fondos de Reserva:</strong> 8.33% mensual desde el mes 13; el trabajador puede elegir recibirlo en rol o acumularlo en el IESS.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Pie de página -->
+    <footer class="bg-white border-t border-slate-200 py-5 mt-8 no-print">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <p>Calculadora de Décimos y Fondos de Reserva Ecuador</p>
+            <p>Valores expresados en dólares estadounidenses (USD)</p>
+        </div>
+    </footer>
+
+    <!-- Vista exclusiva de impresión (1 hoja) -->
+    <section id="printReport" class="print-only" aria-hidden="true"></section>
+
+    <script>
+        const inputs = {
+            sueldoMensual: document.getElementById('sueldoMensual'),
+            ingresosExtras: document.getElementById('ingresosExtras'),
+            sbu: document.getElementById('sbu'),
+            mesesAntiguedad: document.getElementById('mesesAntiguedad'),
+            diasD13: document.getElementById('diasD13'),
+            diasD14: document.getElementById('diasD14'),
+            regionD14: document.getElementById('regionD14'),
+            modalidadFR: document.getElementById('modalidadFR')
+        };
+
+        const formatUSD = (val) => new Intl.NumberFormat('en-US', {
+            style: 'currency',
+            currency: 'USD',
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }).format(Number.isFinite(val) ? val : 0);
+
+        let ultimoResumen = null;
+
+        function actualizarCalculo() {
+            const sueldo = Math.max(0, parseFloat(inputs.sueldoMensual.value) || 0);
+            const extras = Math.max(0, parseFloat(inputs.ingresosExtras.value) || 0);
+            const sbu = Math.max(1, parseFloat(inputs.sbu.value) || 500);
+            const mesesAntig = Math.max(1, Math.floor(parseFloat(inputs.mesesAntiguedad.value) || 1));
+            const diasD13 = Math.min(360, Math.max(1, Math.floor(parseFloat(inputs.diasD13.value) || 1)));
+            const diasD14 = Math.min(360, Math.max(1, Math.floor(parseFloat(inputs.diasD14.value) || 1)));
+            const region = inputs.regionD14.value;
+            const modalidadFR = inputs.modalidadFR.value;
+
+            const baseRemuneracion = sueldo + extras;
+            const aplicaFR = mesesAntig >= 13;
+
+            // Cálculos mensuales y acumulados
+            const d13Mensual = baseRemuneracion / 12;
+            const d13Anual = (baseRemuneracion * diasD13) / 360;
+
+            const d14Mensual = sbu / 12;
+            const d14Anual = (sbu * diasD14) / 360;
+
+            const frMensual = aplicaFR ? (baseRemuneracion / 12) : 0;
+            // En el año en curso aplica máximo 12 meses (o los meses desde el mes 13 si lleva entre 13 y 23 meses)
+            const mesesFRAnio = aplicaFR ? Math.min(12, mesesAntig - 12) : 0;
+            const frAnual = aplicaFR ? (frMensual * mesesFRAnio) : 0;
+
+            const totalMensual = d13Mensual + d14Mensual + frMensual;
+            const totalAnual = d13Anual + d14Anual + frAnual;
+
+            // KPIs
+            document.getElementById('kpiTotalMensual').textContent = formatUSD(totalMensual);
+            document.getElementById('kpiD13Anual').textContent = formatUSD(d13Anual);
+            document.getElementById('kpiD13Mensual').textContent = formatUSD(d13Mensual);
+            document.getElementById('kpiD14Anual').textContent = formatUSD(d14Anual);
+            document.getElementById('kpiD14Mensual').textContent = formatUSD(d14Mensual);
+            document.getElementById('kpiFRAnual').textContent = formatUSD(frAnual);
+            document.getElementById('kpiFRMensual').textContent = formatUSD(frMensual);
+            document.getElementById('footMensual').textContent = formatUSD(totalMensual);
+            document.getElementById('footAnual').textContent = formatUSD(totalAnual);
+
+            const alertaPrimerAnio = document.getElementById('alertaPrimerAnio');
+            const badgeFR = document.getElementById('badgeEstadoFR');
+            if (!aplicaFR) {
+                alertaPrimerAnio.classList.remove('hidden');
+                badgeFR.textContent = '< 13 meses';
+                badgeFR.className = 'px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold';
+            } else {
+                alertaPrimerAnio.classList.add('hidden');
+                badgeFR.textContent = '8.33%';
+                badgeFR.className = 'px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold';
+            }
+
+            const regionTexto = region === 'costa'
+                ? 'Costa e Insular (Mar–Feb • 15 marzo)'
+                : 'Sierra y Amazonía (Ago–Jul • 15 agosto)';
+
+            const filas = [
+                {
+                    beneficio: 'Décimo Tercer Sueldo (Art. 111)',
+                    base: `Remuneración ${formatUSD(baseRemuneracion)} • ${diasD13} días (Dic–Nov)`,
+                    mensual: d13Mensual,
+                    anual: d13Anual
+                },
+                {
+                    beneficio: 'Décimo Cuarto Sueldo (Art. 113)',
+                    base: `SBU ${formatUSD(sbu)} • ${diasD14} días • ${region === 'costa' ? 'Costa' : 'Sierra'}`,
+                    mensual: d14Mensual,
+                    anual: d14Anual
+                },
+                {
+                    beneficio: 'Fondos de Reserva (Art. 196)',
+                    base: aplicaFR
+                        ? `8.33% (${mesesFRAnio} mes/es del año • ${modalidadFR === 'mensual' ? 'Mensualizado' : 'Acumulado IESS'})`
+                        : `No aplica con ${mesesAntig} mes(es) (inicia en mes 13)`,
+                    mensual: frMensual,
+                    anual: frAnual
+                }
+            ];
+
+            document.getElementById('tablaBeneficiosBody').innerHTML = filas.map(f => `
+                <tr class="hover:bg-slate-50/80 transition-colors">
+                    <td class="py-3.5 px-4 font-semibold text-slate-900">${f.beneficio}</td>
+                    <td class="py-3.5 px-4 text-xs text-slate-500">${f.base}</td>
+                    <td class="py-3.5 px-4 text-right font-bold text-slate-900 whitespace-nowrap">${formatUSD(f.mensual)}</td>
+                    <td class="py-3.5 px-4 text-right font-bold text-emerald-700 whitespace-nowrap">${formatUSD(f.anual)}</td>
+                </tr>
+            `).join('');
+
+            ultimoResumen = {
+                sueldo,
+                extras,
+                baseRemuneracion,
+                sbu,
+                mesesAntig,
+                aplicaFR,
+                mesesFRAnio,
+                diasD13,
+                diasD14,
+                regionTexto,
+                modalidadFR: modalidadFR === 'mensual' ? 'Mensualizado en rol de pagos' : 'Acumulado en cuenta IESS',
+                totalMensual,
+                totalAnual,
+                filas
+            };
+        }
+
+        function generarResumenImpresion() {
+            if (!ultimoResumen) return;
+            const r = ultimoResumen;
+            const fechaEmision = new Intl.DateTimeFormat('es-EC', {
+                dateStyle: 'medium',
+                timeStyle: 'short'
+            }).format(new Date());
+
+            const detalleRows = r.filas.map(f => `
+                <tr>
+                    <td style="font-weight:600;">${f.beneficio}</td>
+                    <td style="color:#475569;font-size:10px;">${f.base}</td>
+                    <td style="text-align:right;font-weight:700;">${formatUSD(f.mensual)}</td>
+                    <td style="text-align:right;font-weight:700;color:#047857;">${formatUSD(f.anual)}</td>
+                </tr>
+            `).join('');
+
+            document.getElementById('printReport').innerHTML = `
+                <div style="font-family:'Inter',sans-serif;color:#0f172a;">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #0f172a;padding-bottom:6px;margin-bottom:12px;">
+                        <div>
+                            <h1 style="font-size:15px;font-weight:800;margin:0;">RESUMEN DE DÉCIMOS Y FONDOS DE RESERVA</h1>
+                            <p style="font-size:10px;color:#475569;margin:2px 0 0;">Código del Trabajo del Ecuador (Arts. 111, 113 y 196) • Valores en USD</p>
+                        </div>
+                        <div style="text-align:right;font-size:9.5px;color:#475569;">
+                            <div><strong>Emitido:</strong> ${fechaEmision}</div>
+                            <div><strong>SBU Vigente:</strong> ${formatUSD(r.sbu)}</div>
+                        </div>
+                    </div>
+
+                    <table class="print-table print-avoid-break" style="margin-bottom:12px;">
+                        <thead>
+                            <tr>
+                                <th colspan="4" style="text-align:left;">1. Parámetros del Trabajador</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="width:26%;color:#475569;">Sueldo base mensual</td>
+                                <td style="width:24%;text-align:right;font-weight:700;">${formatUSD(r.sueldo)}</td>
+                                <td style="width:26%;color:#475569;">Comisiones / Extras mensuales</td>
+                                <td style="width:24%;text-align:right;font-weight:700;">${formatUSD(r.extras)}</td>
+                            </tr>
+                            <tr>
+                                <td style="color:#475569;">Base remuneración gravada</td>
+                                <td style="text-align:right;font-weight:700;">${formatUSD(r.baseRemuneracion)}</td>
+                                <td style="color:#475569;">Antigüedad en la empresa</td>
+                                <td style="text-align:right;font-weight:700;">${r.mesesAntig} mes(es)</td>
+                            </tr>
+                            <tr>
+                                <td style="color:#475569;">Días trabajados (D13 / D14)</td>
+                                <td style="text-align:right;">${r.diasD13} días / ${r.diasD14} días</td>
+                                <td style="color:#475569;">Región Décimo Cuarto</td>
+                                <td style="text-align:right;font-size:10px;">${r.regionTexto}</td>
+                            </tr>
+                            <tr>
+                                <td style="color:#475569;">Modalidad Fondos de Reserva</td>
+                                <td colspan="3" style="font-weight:600;">${r.aplicaFR ? r.modalidadFR : 'No aplica aún (antigüedad menor a 13 meses)'}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <table class="print-table print-avoid-break" style="margin-bottom:12px;">
+                        <thead>
+                            <tr>
+                                <th colspan="4" style="text-align:left;">2. Comparativa de Beneficios (Mensualizado vs. Acumulado)</th>
+                            </tr>
+                            <tr>
+                                <th style="text-align:left;width:28%;">Beneficio</th>
+                                <th style="text-align:left;width:40%;">Base y Período</th>
+                                <th style="text-align:right;width:16%;">Mensual (1/12)</th>
+                                <th style="text-align:right;width:16%;">Acumulado</th>
+                            </tr>
+                        </thead>
+                        <tbody>${detalleRows}</tbody>
+                        <tfoot>
+                            <tr class="print-total-row">
+                                <td colspan="2" style="text-align:right;">TOTAL BENEFICIOS DE LEY</td>
+                                <td style="text-align:right;color:#34d399;">${formatUSD(r.totalMensual)}</td>
+                                <td style="text-align:right;color:#34d399;">${formatUSD(r.totalAnual)}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+
+                    <div style="font-size:9.5px;color:#475569;border:1px solid #cbd5e1;background:#f8fafc;padding:6px 8px;margin-bottom:18px;">
+                        <strong>Referencia legal:</strong> Décimo Tercero (1/12 de ingresos gravables, pago acumulado hasta el 24 de diciembre); Décimo Cuarto (1 SBU, pago hasta el 15 de marzo en Costa o 15 de agosto en Sierra); Fondos de Reserva (8.33% desde el mes 13).
+                    </div>
+
+                    <div class="print-avoid-break" style="display:grid;grid-template-columns:1fr 1fr;gap:36px;margin-top:24px;font-size:9.5px;color:#475569;">
+                        <div style="border-top:1px solid #64748b;padding-top:4px;text-align:center;">Elaborado por / Nómina</div>
+                        <div style="border-top:1px solid #64748b;padding-top:4px;text-align:center;">Recibí Conforme / Trabajador</div>
+                    </div>
+                    <p style="font-size:8.5px;color:#64748b;margin-top:10px;text-align:center;">Documento referencial de simulación laboral • CalculadoraEC</p>
+                </div>
+            `;
+        }
+
+        function imprimirResumen() {
+            generarResumenImpresion();
+            window.print();
+        }
+
+        window.addEventListener('beforeprint', generarResumenImpresion);
+
+        Object.values(inputs).forEach(el => {
+            el.addEventListener('input', actualizarCalculo);
+            el.addEventListener('change', actualizarCalculo);
+        });
+
+        actualizarCalculo();
+        generarResumenImpresion();
+    </script>
+</body>
+</html>

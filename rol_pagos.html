@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rol de Pagos y Costo Empresa Ecuador</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#152033',
+                            900: '#0f172a',
+                        },
+                        emerald: {
+                            500: '#10b981',
+                            600: '#059669',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+        }
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+        .print-only {
+            display: none;
+        }
+        @page {
+            size: letter portrait;
+            margin: 10mm 12mm;
+        }
+        @media print {
+            html, body {
+                background-color: #ffffff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .print-table {
+                width: 100%;
+                border-collapse: collapse;
+                font-size: 10.5px;
+            }
+            .print-table th,
+            .print-table td {
+                border: 1px solid #cbd5e1;
+                padding: 4px 7px;
+            }
+            .print-table th {
+                background-color: #f1f5f9 !important;
+                color: #334155 !important;
+                font-weight: 700;
+                text-transform: uppercase;
+                font-size: 9px;
+                letter-spacing: 0.03em;
+            }
+            .print-total-row td {
+                background-color: #0f172a !important;
+                color: #ffffff !important;
+                font-weight: 800;
+                border-color: #0f172a !important;
+            }
+            .print-avoid-break {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Encabezado principal -->
+    <header class="bg-slate-900 text-white shadow-lg border-b border-slate-800 no-print">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center shrink-0">
+                    <svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Rol de Pagos y Costo Empresa</h1>
+                    <p class="text-slate-400 text-xs sm:text-sm">Simulador mensual de líquido a recibir para el trabajador y costo real para el empleador</p>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 self-start lg:self-auto">
+                <nav aria-label="Navegación de plataformas" class="inline-flex flex-wrap items-center gap-1 bg-slate-800/80 border border-slate-700 rounded-xl p-1 text-xs font-semibold">
+                    <a href="index.html" class="px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-700/70 transition-colors">← Portal</a>
+                    <a href="utilidad.html" class="px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-700/70 transition-colors">Utilidades</a>
+                    <a href="liquidacion.html" class="px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-700/70 transition-colors">Liquidación</a>
+                    <span class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white">Rol de Pagos</span>
+                    <a href="decimos_fondos.html" class="px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-700/70 transition-colors">Décimos y Fondos</a>
+                    <a href="horas_extras.html" class="px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-700/70 transition-colors">Horas Extras</a>
+                </nav>
+                <button type="button" onclick="imprimirResumen()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition-colors cursor-pointer" title="Imprimir resumen en tabla (1 hoja)">
+                    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                    </svg>
+                    Imprimir
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenido principal -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 no-print">
+
+        <!-- KPIs -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+            <div class="bg-slate-900 text-white rounded-2xl p-5 shadow-md border border-slate-800 relative overflow-hidden">
+                <div class="absolute -right-4 -top-4 w-24 h-24 rounded-full bg-emerald-500/10 blur-xl"></div>
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-300">Líquido a Recibir</span>
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-bold">Trabajador</span>
+                </div>
+                <p id="kpiLiquido" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">$0.00</p>
+                <p class="mt-1.5 text-xs text-slate-400">Neto mensual depositado</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:border-rose-300 transition-colors">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Descuentos Rol</span>
+                    <span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 text-xs font-bold">IESS + Otros</span>
+                </div>
+                <p id="kpiDescuentos" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-rose-600">$0.00</p>
+                <p class="mt-1.5 text-xs text-slate-500">Aporte personal 9.45%: <strong id="kpiIessPersonal" class="text-slate-700">$0.00</strong></p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:border-blue-300 transition-colors">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Costo Mensual Empresa</span>
+                    <span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-xs font-bold">Total</span>
+                </div>
+                <p id="kpiCostoMensual" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">$0.00</p>
+                <p class="mt-1.5 text-xs text-slate-500">Sobrecarga laboral: <strong id="kpiPorcentajeCarga" class="text-blue-700">0%</strong> sobre base</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:border-emerald-300 transition-colors">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Costo Anual Empresa</span>
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">12 meses</span>
+                </div>
+                <p id="kpiCostoAnual" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-emerald-700">$0.00</p>
+                <p class="mt-1.5 text-xs text-slate-500">Incluye provisiones y aportes</p>
+            </div>
+        </section>
+
+        <!-- Formulario y Tablas -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- Panel de Parámetros -->
+            <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-5">
+                <h2 class="text-base sm:text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">Parámetros del Trabajador</h2>
+
+                <div>
+                    <label for="nombreEmpleado" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Nombre / Cargo (opcional)</label>
+                    <input type="text" id="nombreEmpleado" value="Colaborador General" class="w-full px-3 py-2 text-sm font-semibold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="sueldoBase" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Sueldo nominal ($)</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-3 flex items-center text-sm font-bold text-slate-400">$</span>
+                            <input type="number" id="sueldoBase" min="0" step="10" value="850" class="w-full pl-7 pr-3 py-2 text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="sbu" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">SBU vigente ($)</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-3 flex items-center text-sm font-bold text-slate-400">$</span>
+                            <input type="number" id="sbu" min="1" step="1" value="500" class="w-full pl-7 pr-3 py-2 text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="ingresosGravables" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Comisiones / Horas extras ($)</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-3 flex items-center text-sm font-bold text-slate-400">$</span>
+                            <input type="number" id="ingresosGravables" min="0" step="5" value="0" class="w-full pl-7 pr-3 py-2 text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="bonoNoGravable" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Alimentación / Viáticos ($)</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-3 flex items-center text-sm font-bold text-slate-400">$</span>
+                            <input type="number" id="bonoNoGravable" min="0" step="5" value="0" class="w-full pl-7 pr-3 py-2 text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="prestamosIess" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Préstamos IESS ($)</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-3 flex items-center text-sm font-bold text-slate-400">$</span>
+                            <input type="number" id="prestamosIess" min="0" step="5" value="0" class="w-full pl-7 pr-3 py-2 text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="otrosDescuentos" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Anticipos / Otros desc. ($)</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-3 flex items-center text-sm font-bold text-slate-400">$</span>
+                            <input type="number" id="otrosDescuentos" min="0" step="5" value="0" class="w-full pl-7 pr-3 py-2 text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-3 border-t border-slate-100 space-y-2.5">
+                    <label class="flex items-center gap-2.5 cursor-pointer text-sm text-slate-700">
+                        <input type="checkbox" id="d13Mensual" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500">
+                        <span>Mensualizar Décimo Tercer Sueldo (8.33%)</span>
+                    </label>
+                    <label class="flex items-center gap-2.5 cursor-pointer text-sm text-slate-700">
+                        <input type="checkbox" id="d14Mensual" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500">
+                        <span>Mensualizar Décimo Cuarto Sueldo (SBU / 12)</span>
+                    </label>
+                    <label class="flex items-center gap-2.5 cursor-pointer text-sm text-slate-700">
+                        <input type="checkbox" id="tieneFondosReserva" checked class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500">
+                        <span>Aplica Fondos de Reserva (desde el mes 13 — 8.33%)</span>
+                    </label>
+                    <label class="flex items-center gap-2.5 cursor-pointer text-sm text-slate-700 pl-6">
+                        <input type="checkbox" id="frMensual" checked class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500">
+                        <span>Pagar Fondos de Reserva en rol mensual</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Desglose Dual: Rol del Trabajador y Costo Empresa -->
+            <div class="lg:col-span-7 space-y-6">
+
+                <!-- Tabla 1: Rol del Trabajador -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                        <div>
+                            <h2 class="text-base sm:text-lg font-bold text-slate-900">1. Rol de Pagos del Trabajador</h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Detalle mensual de ingresos percibidos y deducciones</p>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">IESS 9.45%</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
+                                    <th class="py-3 px-4 font-semibold">Concepto</th>
+                                    <th class="py-3 px-4 font-semibold">Referencia</th>
+                                    <th class="py-3 px-4 font-semibold text-right">Valor</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaRolBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                            <tfoot>
+                                <tr class="bg-slate-900 text-white font-bold text-sm">
+                                    <td class="py-3.5 px-4" colspan="2">LÍQUIDO A RECIBIR EN ROL</td>
+                                    <td id="footLiquido" class="py-3.5 px-4 text-right text-emerald-400">$0.00</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tabla 2: Costo Real para la Empresa -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                        <div>
+                            <h2 class="text-base sm:text-lg font-bold text-slate-900">2. Costo Real para el Empleador</h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Incluye aporte patronal IESS (12.15%) y provisiones legales de beneficios</p>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold">Empresa</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
+                                    <th class="py-3 px-4 font-semibold">Rubro de Costo</th>
+                                    <th class="py-3 px-4 font-semibold">Base / Porcentaje</th>
+                                    <th class="py-3 px-4 font-semibold text-right">Mensual</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaCostoBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                            <tfoot>
+                                <tr class="bg-slate-900 text-white font-bold text-sm">
+                                    <td class="py-3.5 px-4" colspan="2">COSTO TOTAL MENSUAL EMPRESA</td>
+                                    <td id="footCostoEmpresa" class="py-3.5 px-4 text-right text-emerald-400">$0.00</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Nota legal -->
+        <section class="bg-slate-800/5 border border-slate-200 rounded-2xl p-5 flex items-start gap-4">
+            <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center shrink-0 mt-0.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+            </div>
+            <div class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                <p class="font-semibold text-slate-800">Referencia de aportes al IESS y provisiones (Sector Privado):</p>
+                <p>El aporte personal estándar es del <strong>9.45%</strong> sobre la materia gravada (sueldo + comisiones/horas extras). El aporte patronal total corresponde al <strong>12.15%</strong> (11.15% IESS + 0.5% SECAP + 0.5% IECE). Las provisiones mensuales de Décimo Tercero (8.33%), Décimo Cuarto (SBU/12), Vacaciones (4.17%) y Fondos de Reserva (8.33% desde el mes 13) reflejan el costo devengado real mensual aunque se paguen de forma acumulada.</p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Pie de página -->
+    <footer class="bg-white border-t border-slate-200 py-5 mt-8 no-print">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <p>Rol de Pagos y Costo Empresa Ecuador</p>
+            <p>Valores expresados en dólares estadounidenses (USD)</p>
+        </div>
+    </footer>
+
+    <!-- Vista exclusiva de impresión (1 hoja) -->
+    <section id="printReport" class="print-only" aria-hidden="true"></section>
+
+    <script>
+        const inputs = {
+            nombreEmpleado: document.getElementById('nombreEmpleado'),
+            sueldoBase: document.getElementById('sueldoBase'),
+            sbu: document.getElementById('sbu'),
+            ingresosGravables: document.getElementById('ingresosGravables'),
+            bonoNoGravable: document.getElementById('bonoNoGravable'),
+            prestamosIess: document.getElementById('prestamosIess'),
+            otrosDescuentos: document.getElementById('otrosDescuentos'),
+            d13Mensual: document.getElementById('d13Mensual'),
+            d14Mensual: document.getElementById('d14Mensual'),
+            tieneFondosReserva: document.getElementById('tieneFondosReserva'),
+            frMensual: document.getElementById('frMensual')
+        };
+
+        const formatUSD = (val) => new Intl.NumberFormat('en-US', {
+            style: 'currency',
+            currency: 'USD',
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }).format(Number.isFinite(val) ? val : 0);
+
+        const escapeHTML = (str) => String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+
+        let ultimoEstado = null;
+
+        function actualizarCalculo() {
+            const nombre = inputs.nombreEmpleado.value.trim() || 'Colaborador';
+            const sueldo = Math.max(0, parseFloat(inputs.sueldoBase.value) || 0);
+            const sbu = Math.max(1, parseFloat(inputs.sbu.value) || 500);
+            const gravables = Math.max(0, parseFloat(inputs.ingresosGravables.value) || 0);
+            const noGravables = Math.max(0, parseFloat(inputs.bonoNoGravable.value) || 0);
+            const prestamos = Math.max(0, parseFloat(inputs.prestamosIess.value) || 0);
+            const otrosDesc = Math.max(0, parseFloat(inputs.otrosDescuentos.value) || 0);
+
+            const aplicaFR = inputs.tieneFondosReserva.checked;
+            inputs.frMensual.disabled = !aplicaFR;
+            if (!aplicaFR) {
+                inputs.frMensual.parentElement.classList.add('opacity-50');
+            } else {
+                inputs.frMensual.parentElement.classList.remove('opacity-50');
+            }
+
+            const baseIess = sueldo + gravables;
+
+            // Provisiones / Beneficios devengados mensuales
+            const d13Valor = baseIess / 12;
+            const d14Valor = sbu / 12;
+            const frValor = aplicaFR ? (baseIess / 12) : 0;
+            const vacacionesProvision = baseIess / 24;
+
+            // Pagos mensuales en rol según elección de mensualización
+            const d13EnRol = inputs.d13Mensual.checked ? d13Valor : 0;
+            const d14EnRol = inputs.d14Mensual.checked ? d14Valor : 0;
+            const frEnRol = (aplicaFR && inputs.frMensual.checked) ? frValor : 0;
+
+            const totalIngresosRol = baseIess + noGravables + d13EnRol + d14EnRol + frEnRol;
+            const aportePersonalIess = baseIess * 0.0945;
+            const totalDescuentos = aportePersonalIess + prestamos + otrosDesc;
+            const liquidoRecibir = totalIngresosRol - totalDescuentos;
+
+            // Costo real empresa (mensual)
+            const aportePatronalIess = baseIess * 0.1215;
+            const costoMensualEmpresa = baseIess + noGravables + aportePatronalIess + d13Valor + d14Valor + frValor + vacacionesProvision;
+            const costoAnualEmpresa = costoMensualEmpresa * 12;
+            const sobrecargaPct = baseIess > 0 ? ((costoMensualEmpresa - baseIess - noGravables) / baseIess) * 100 : 0;
+
+            // Actualizar KPIs
+            document.getElementById('kpiLiquido').textContent = formatUSD(liquidoRecibir);
+            document.getElementById('kpiDescuentos').textContent = formatUSD(totalDescuentos);
+            document.getElementById('kpiIessPersonal').textContent = formatUSD(aportePersonalIess);
+            document.getElementById('kpiCostoMensual').textContent = formatUSD(costoMensualEmpresa);
+            document.getElementById('kpiCostoAnual').textContent = formatUSD(costoAnualEmpresa);
+            document.getElementById('kpiPorcentajeCarga').textContent = `${sobrecargaPct.toFixed(2)}%`;
+            document.getElementById('footLiquido').textContent = formatUSD(liquidoRecibir);
+            document.getElementById('footCostoEmpresa').textContent = formatUSD(costoMensualEmpresa);
+
+            const filasRol = [
+                { concepto: 'Sueldo nominal', ref: 'Remuneración base mensual', valor: sueldo, tipo: 'ingreso' },
+                { concepto: 'Comisiones / Horas extras', ref: 'Materia gravada IESS', valor: gravables, tipo: 'ingreso' },
+                { concepto: 'Alimentación / Viáticos', ref: 'Ingreso no gravable', valor: noGravables, tipo: 'ingreso' },
+                { concepto: 'Décimo Tercero mensualizado', ref: inputs.d13Mensual.checked ? '8.33% en rol mensual' : 'Acumulado (se paga en dic)', valor: d13EnRol, tipo: 'ingreso' },
+                { concepto: 'Décimo Cuarto mensualizado', ref: inputs.d14Mensual.checked ? `SBU (${formatUSD(sbu)}) / 12` : 'Acumulado', valor: d14EnRol, tipo: 'ingreso' },
+                { concepto: 'Fondos de Reserva (8.33%)', ref: !aplicaFR ? 'No aplica (< 13 meses)' : (inputs.frMensual.checked ? 'Pagado en rol' : 'Acumulado en IESS'), valor: frEnRol, tipo: 'ingreso' },
+                { concepto: 'Aporte personal IESS (9.45%)', ref: `9.45% sobre ${formatUSD(baseIess)}`, valor: -aportePersonalIess, tipo: 'descuento' },
+                { concepto: 'Préstamos IESS', ref: 'Descuento manual', valor: -prestamos, tipo: 'descuento' },
+                { concepto: 'Anticipos / Otros descuentos', ref: 'Descuento manual', valor: -otrosDesc, tipo: 'descuento' }
+            ];
+
+            document.getElementById('tablaRolBody').innerHTML = filasRol.map(f => `
+                <tr class="hover:bg-slate-50/80 transition-colors">
+                    <td class="py-2.5 px-4 font-semibold text-slate-900">${f.concepto}</td>
+                    <td class="py-2.5 px-4 text-xs text-slate-500">${f.ref}</td>
+                    <td class="py-2.5 px-4 text-right font-bold whitespace-nowrap ${f.tipo === 'descuento' && f.valor < 0 ? 'text-rose-600' : 'text-slate-900'}">
+                        ${f.tipo === 'descuento' && f.valor < 0 ? '-' : ''}${formatUSD(Math.abs(f.valor))}
+                    </td>
+                </tr>
+            `).join('');
+
+            const filasCosto = [
+                { rubro: 'Remuneración gravable', base: 'Sueldo + comisiones/extras', valor: baseIess },
+                { rubro: 'Beneficios no gravables', base: 'Alimentación / viáticos', valor: noGravables },
+                { rubro: 'Aporte Patronal IESS (12.15%)', base: '11.15% IESS + 0.5% SECAP + 0.5% IECE', valor: aportePatronalIess },
+                { rubro: 'Provisión Décimo Tercero', base: '8.33% (1/12 de materia gravada)', valor: d13Valor },
+                { rubro: 'Provisión Décimo Cuarto', base: `1/12 de SBU (${formatUSD(sbu)})`, valor: d14Valor },
+                { rubro: 'Provisión Fondos de Reserva', base: aplicaFR ? '8.33% (desde mes 13)' : 'No aplica aún (< 13 meses)', valor: frValor },
+                { rubro: 'Provisión Vacaciones', base: '4.17% (1/24 de materia gravada)', valor: vacacionesProvision }
+            ];
+
+            document.getElementById('tablaCostoBody').innerHTML = filasCosto.map(f => `
+                <tr class="hover:bg-slate-50/80 transition-colors">
+                    <td class="py-2.5 px-4 font-semibold text-slate-900">${f.rubro}</td>
+                    <td class="py-2.5 px-4 text-xs text-slate-500">${f.base}</td>
+                    <td class="py-2.5 px-4 text-right font-bold text-slate-900 whitespace-nowrap">${formatUSD(f.valor)}</td>
+                </tr>
+            `).join('');
+
+            ultimoEstado = {
+                nombre,
+                sueldo,
+                sbu,
+                baseIess,
+                noGravables,
+                totalIngresosRol,
+                totalDescuentos,
+                liquidoRecibir,
+                costoMensualEmpresa,
+                costoAnualEmpresa,
+                sobrecargaPct,
+                filasRol,
+                filasCosto
+            };
+        }
+
+        function generarResumenImpresion() {
+            if (!ultimoEstado) return;
+            const r = ultimoEstado;
+            const fechaEmision = new Intl.DateTimeFormat('es-EC', {
+                dateStyle: 'medium',
+                timeStyle: 'short'
+            }).format(new Date());
+
+            const rolRows = r.filasRol.map(f => {
+                const esDesc = f.tipo === 'descuento';
+                const signo = esDesc && f.valor < 0 ? '-' : '';
+                return `
+                    <tr>
+                        <td style="font-weight:600;">${f.concepto}</td>
+                        <td style="color:#475569;font-size:9.5px;">${f.ref}</td>
+                        <td style="text-align:right;font-weight:700;color:${esDesc && f.valor < 0 ? '#be123c' : '#0f172a'};">${signo}${formatUSD(Math.abs(f.valor))}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            const costoRows = r.filasCosto.map(f => `
+                <tr>
+                    <td style="font-weight:600;">${f.rubro}</td>
+                    <td style="color:#475569;font-size:9.5px;">${f.base}</td>
+                    <td style="text-align:right;font-weight:700;">${formatUSD(f.valor)}</td>
+                </tr>
+            `).join('');
+
+            document.getElementById('printReport').innerHTML = `
+                <div style="font-family:'Inter',sans-serif;color:#0f172a;">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #0f172a;padding-bottom:6px;margin-bottom:10px;">
+                        <div>
+                            <h1 style="font-size:15px;font-weight:800;margin:0;">ROL DE PAGOS Y COSTO EMPRESA MENSUAL</h1>
+                            <p style="font-size:10px;color:#475569;margin:2px 0 0;">Colaborador: <strong>${escapeHTML(r.nombre)}</strong> • Código del Trabajo e IESS (USD)</p>
+                        </div>
+                        <div style="text-align:right;font-size:9.5px;color:#475569;">
+                            <div><strong>Emitido:</strong> ${escapeHTML(fechaEmision)}</div>
+                            <div><strong>SBU:</strong> ${formatUSD(r.sbu)} • <strong>Sobrecarga:</strong> ${r.sobrecargaPct.toFixed(2)}%</div>
+                        </div>
+                    </div>
+
+                    <table class="print-table print-avoid-break" style="margin-bottom:10px;">
+                        <thead>
+                            <tr>
+                                <th colspan="3" style="text-align:left;">1. Rol Individual del Trabajador (Ingresos y Descuentos)</th>
+                            </tr>
+                            <tr>
+                                <th style="text-align:left;width:38%;">Concepto</th>
+                                <th style="text-align:left;width:44%;">Referencia</th>
+                                <th style="text-align:right;width:18%;">Valor (USD)</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rolRows}</tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="2" style="text-align:right;font-weight:700;background:#f8fafc;">Total Ingresos / Total Descuentos</td>
+                                <td style="text-align:right;font-weight:700;background:#f8fafc;">${formatUSD(r.totalIngresosRol)} / -${formatUSD(r.totalDescuentos)}</td>
+                            </tr>
+                            <tr class="print-total-row">
+                                <td colspan="2" style="text-align:right;">LÍQUIDO A RECIBIR EN ROL</td>
+                                <td style="text-align:right;color:#34d399;">${formatUSD(r.liquidoRecibir)}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+
+                    <table class="print-table print-avoid-break" style="margin-bottom:10px;">
+                        <thead>
+                            <tr>
+                                <th colspan="3" style="text-align:left;">2. Costo Real para el Empleador (Mensual y Proyección Anual)</th>
+                            </tr>
+                            <tr>
+                                <th style="text-align:left;width:38%;">Rubro de Costo</th>
+                                <th style="text-align:left;width:44%;">Base / Porcentaje</th>
+                                <th style="text-align:right;width:18%;">Mensual (USD)</th>
+                            </tr>
+                        </thead>
+                        <tbody>${costoRows}</tbody>
+                        <tfoot>
+                            <tr class="print-total-row">
+                                <td colspan="2" style="text-align:right;">COSTO TOTAL MENSUAL EMPRESA (Anual: ${formatUSD(r.costoAnualEmpresa)})</td>
+                                <td style="text-align:right;color:#34d399;">${formatUSD(r.costoMensualEmpresa)}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+
+                    <div class="print-avoid-break" style="display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:20px;font-size:9.5px;color:#475569;">
+                        <div style="border-top:1px solid #64748b;padding-top:4px;text-align:center;">Firma Empleador / Nómina</div>
+                        <div style="border-top:1px solid #64748b;padding-top:4px;text-align:center;">Recibí Conforme (${escapeHTML(r.nombre)})</div>
+                    </div>
+                    <p style="font-size:8.5px;color:#64748b;margin-top:8px;text-align:center;">Documento referencial de simulación laboral • CalculadoraEC</p>
+                </div>
+            `;
+        }
+
+        function imprimirResumen() {
+            generarResumenImpresion();
+            window.print();
+        }
+
+        window.addEventListener('beforeprint', generarResumenImpresion);
+
+        Object.values(inputs).forEach(el => {
+            el.addEventListener('input', actualizarCalculo);
+            el.addEventListener('change', actualizarCalculo);
+        });
+
+        actualizarCalculo();
+        generarResumenImpresion();
+    </script>
+</body>
+</html>

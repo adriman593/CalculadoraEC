@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Horas Extras y Recargos Ecuador</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#152033',
+                            900: '#0f172a',
+                        },
+                        emerald: {
+                            500: '#10b981',
+                            600: '#059669',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+        }
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+        .print-only {
+            display: none;
+        }
+        @page {
+            size: letter portrait;
+            margin: 10mm 12mm;
+        }
+        @media print {
+            html, body {
+                background-color: #ffffff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .print-table {
+                width: 100%;
+                border-collapse: collapse;
+                font-size: 10.5px;
+            }
+            .print-table th,
+            .print-table td {
+                border: 1px solid #cbd5e1;
+                padding: 5px 8px;
+            }
+            .print-table th {
+                background-color: #f1f5f9 !important;
+                color: #334155 !important;
+                font-weight: 700;
+                text-transform: uppercase;
+                font-size: 9.5px;
+                letter-spacing: 0.03em;
+            }
+            .print-total-row td {
+                background-color: #0f172a !important;
+                color: #ffffff !important;
+                font-weight: 800;
+                border-color: #0f172a !important;
+            }
+            .print-avoid-break {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Encabezado principal -->
+    <header class="bg-slate-900 text-white shadow-lg border-b border-slate-800 no-print">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center shrink-0">
+                    <svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Horas Extras y Recargo Nocturno</h1>
+                    <p class="text-slate-400 text-xs sm:text-sm">Cálculo de recargo nocturno (+25%), suplementarias (+50%) y extraordinarias (+100%)</p>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 self-start lg:self-auto">
+                <nav aria-label="Navegación de plataformas" class="inline-flex flex-wrap items-center gap-1 bg-slate-800/80 border border-slate-700 rounded-xl p-1 text-xs font-semibold">
+                    <a href="index.html" class="px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-700/70 transition-colors">← Portal</a>
+                    <a href="utilidad.html" class="px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-700/70 transition-colors">Utilidades</a>
+                    <a href="liquidacion.html" class="px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-700/70 transition-colors">Liquidación</a>
+                    <a href="rol_pagos.html" class="px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-700/70 transition-colors">Rol de Pagos</a>
+                    <a href="decimos_fondos.html" class="px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-700/70 transition-colors">Décimos y Fondos</a>
+                    <span class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white">Horas Extras</span>
+                </nav>
+                <button type="button" onclick="imprimirResumen()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition-colors cursor-pointer" title="Imprimir resumen en tabla (1 hoja)">
+                    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                    </svg>
+                    Imprimir
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenido principal -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 no-print">
+
+        <!-- KPIs -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+            <div class="bg-slate-900 text-white rounded-2xl p-5 shadow-md border border-slate-800 relative overflow-hidden">
+                <div class="absolute -right-4 -top-4 w-24 h-24 rounded-full bg-emerald-500/10 blur-xl"></div>
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-300">Neto Adicional</span>
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-bold">Total</span>
+                </div>
+                <p id="kpiNeto" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">$0.00</p>
+                <p class="mt-1.5 text-xs text-slate-400">Adicional al sueldo base mensual</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:border-emerald-300 transition-colors">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Bruto Extras</span>
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">+</span>
+                </div>
+                <p id="kpiBruto" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-emerald-700">$0.00</p>
+                <p class="mt-1.5 text-xs text-slate-500"><strong id="kpiTotalHoras" class="text-slate-700">0</strong> horas registradas</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:border-rose-300 transition-colors">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Aporte IESS (9.45%)</span>
+                    <span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 text-xs font-bold">-</span>
+                </div>
+                <p id="kpiIess" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-rose-600">$0.00</p>
+                <p class="mt-1.5 text-xs text-slate-500">Sobre recargos y horas extras</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:border-blue-300 transition-colors">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Valor Hora Ordinaria</span>
+                    <span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-xs font-bold">÷ 240h</span>
+                </div>
+                <p id="kpiValorHora" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">$0.00</p>
+                <p class="mt-1.5 text-xs text-slate-500">Jornada mensual estándar (8h × 30d)</p>
+            </div>
+        </section>
+
+        <!-- Aviso si supera límite referencial de 48h suplementarias al mes -->
+        <div id="alertaLimiteSuplementarias" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3 text-amber-900">
+            <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+            </svg>
+            <div class="text-xs sm:text-sm">
+                <span class="font-bold">Tope referencial de horas suplementarias:</span> El Art. 55 del Código del Trabajo establece un máximo de 4 horas diarias y 12 horas a la semana (aprox. 48 horas al mes) para horas suplementarias.
+            </div>
+        </div>
+
+        <!-- Formulario y Tabla de Desglose -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- Datos de Entrada -->
+            <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-5">
+                <h2 class="text-base sm:text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">Parámetros de Jornada y Horas</h2>
+
+                <div>
+                    <label for="sueldoMensual" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Sueldo nominal mensual ($)</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-3 flex items-center text-sm font-bold text-slate-400">$</span>
+                        <input type="number" id="sueldoMensual" min="0" step="10" value="850" class="w-full pl-7 pr-3 py-2.5 text-base font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="horasNocturnas" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                        Jornada nocturna ordinaria (+25% recargo)
+                    </label>
+                    <p class="text-[11px] text-slate-500 mb-1.5">Art. 49: Entre 19h00 y 06h00 dentro de la jornada normal</p>
+                    <input type="number" id="horasNocturnas" min="0" step="0.5" value="0" class="w-full px-3 py-2 text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                </div>
+
+                <div>
+                    <label for="horasSuplementarias" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                        Horas suplementarias (+50% recargo)
+                    </label>
+                    <p class="text-[11px] text-slate-500 mb-1.5">Art. 55 num. 2: Horas adicionales diurnas hasta las 24h00</p>
+                    <input type="number" id="horasSuplementarias" min="0" step="0.5" value="10" class="w-full px-3 py-2 text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                </div>
+
+                <div>
+                    <label for="horasExtraordinarias" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                        Horas extraordinarias (+100% recargo)
+                    </label>
+                    <p class="text-[11px] text-slate-500 mb-1.5">Art. 55 num. 4: De 00h00 a 06h00, fines de semana o feriados</p>
+                    <input type="number" id="horasExtraordinarias" min="0" step="0.5" value="4" class="w-full px-3 py-2 text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                </div>
+
+                <div class="pt-3 border-t border-slate-100">
+                    <label class="flex items-center gap-2.5 cursor-pointer text-sm text-slate-700">
+                        <input type="checkbox" id="aplicarIess" checked class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500">
+                        <span>Aplicar aporte personal IESS (9.45%) sobre horas extras</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Tabla de Desglose -->
+            <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+                <div class="px-6 py-4 border-b border-slate-100">
+                    <h2 class="text-base sm:text-lg font-bold text-slate-900">Desglose de Horas y Recargos</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Cálculo proporcional sobre base de 240 horas mensuales</p>
+                </div>
+
+                <div class="overflow-x-auto flex-1">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
+                                <th class="py-3 px-4 font-semibold">Concepto</th>
+                                <th class="py-3 px-3 font-semibold text-center">Horas</th>
+                                <th class="py-3 px-3 font-semibold text-right">Valor / Hora</th>
+                                <th class="py-3 px-4 font-semibold text-right">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaHorasBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                        <tfoot>
+                            <tr class="bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm border-t border-slate-200">
+                                <td class="py-3 px-4" colspan="3">Total Bruto Adicional</td>
+                                <td id="footBruto" class="py-3 px-4 text-right text-emerald-700">$0.00</td>
+                            </tr>
+                            <tr class="bg-slate-50 text-rose-600 font-bold text-xs sm:text-sm">
+                                <td class="py-3 px-4" colspan="3">Aporte Personal IESS (9.45%)</td>
+                                <td id="footIess" class="py-3 px-4 text-right">$0.00</td>
+                            </tr>
+                            <tr class="bg-slate-900 text-white font-bold text-sm sm:text-base">
+                                <td class="py-4 px-4" colspan="3">TOTAL NETO ADICIONAL A RECIBIR</td>
+                                <td id="footNeto" class="py-4 px-4 text-right text-emerald-400">$0.00</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <div class="p-4 bg-slate-50 border-t border-slate-100 text-xs text-slate-500 leading-relaxed space-y-1">
+                    <p><strong>Recargo nocturno (+25%):</strong> Si la jornada ordinaria se cumple de noche, el sueldo base ya cubre la hora normal (100%) y se adiciona el 25% de recargo.</p>
+                    <p><strong>Total mes referencial (Sueldo base + Neto horas extras):</strong> <strong id="totalMesCombinado" class="text-slate-800">$0.00</strong></p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Pie de página -->
+    <footer class="bg-white border-t border-slate-200 py-5 mt-8 no-print">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <p>Calculadora de Horas Extras y Recargos Ecuador</p>
+            <p>Valores expresados en dólares estadounidenses (USD)</p>
+        </div>
+    </footer>
+
+    <!-- Vista exclusiva de impresión (1 hoja) -->
+    <section id="printReport" class="print-only" aria-hidden="true"></section>
+
+    <script>
+        const inputs = {
+            sueldoMensual: document.getElementById('sueldoMensual'),
+            horasNocturnas: document.getElementById('horasNocturnas'),
+            horasSuplementarias: document.getElementById('horasSuplementarias'),
+            horasExtraordinarias: document.getElementById('horasExtraordinarias'),
+            aplicarIess: document.getElementById('aplicarIess')
+        };
+
+        const formatUSD = (val) => new Intl.NumberFormat('en-US', {
+            style: 'currency',
+            currency: 'USD',
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }).format(Number.isFinite(val) ? val : 0);
+
+        let ultimoResumen = null;
+
+        function actualizarCalculo() {
+            const sueldo = Math.max(0, parseFloat(inputs.sueldoMensual.value) || 0);
+            const hNoct = Math.max(0, parseFloat(inputs.horasNocturnas.value) || 0);
+            const hSupl = Math.max(0, parseFloat(inputs.horasSuplementarias.value) || 0);
+            const hExtr = Math.max(0, parseFloat(inputs.horasExtraordinarias.value) || 0);
+            const conIess = inputs.aplicarIess.checked;
+
+            const valorHora = sueldo / 240;
+            const tarifaNoctRecargo = valorHora * 0.25;
+            const tarifaSupl = valorHora * 1.50;
+            const tarifaExtr = valorHora * 2.00;
+
+            const totalNoct = hNoct * tarifaNoctRecargo;
+            const totalSupl = hSupl * tarifaSupl;
+            const totalExtr = hExtr * tarifaExtr;
+
+            const totalHoras = hNoct + hSupl + hExtr;
+            const totalBruto = totalNoct + totalSupl + totalExtr;
+            const aporteIess = conIess ? totalBruto * 0.0945 : 0;
+            const totalNeto = totalBruto - aporteIess;
+            const sueldoCombinadoNeto = (sueldo * (conIess ? 0.9055 : 1)) + totalNeto;
+
+            // KPIs
+            document.getElementById('kpiNeto').textContent = formatUSD(totalNeto);
+            document.getElementById('kpiBruto').textContent = formatUSD(totalBruto);
+            document.getElementById('kpiTotalHoras').textContent = totalHoras.toFixed(1).replace(/\.0$/, '');
+            document.getElementById('kpiIess').textContent = formatUSD(aporteIess);
+            document.getElementById('kpiValorHora').textContent = formatUSD(valorHora);
+
+            document.getElementById('footBruto').textContent = formatUSD(totalBruto);
+            document.getElementById('footIess').textContent = aporteIess > 0 ? `-${formatUSD(aporteIess)}` : formatUSD(0);
+            document.getElementById('footNeto').textContent = formatUSD(totalNeto);
+            document.getElementById('totalMesCombinado').textContent = formatUSD(sueldo + totalNeto);
+
+            const alertaSup = document.getElementById('alertaLimiteSuplementarias');
+            if (hSupl > 48) {
+                alertaSup.classList.remove('hidden');
+            } else {
+                alertaSup.classList.add('hidden');
+            }
+
+            const filas = [
+                {
+                    concepto: 'Recargo Nocturno (+25% • Art. 49)',
+                    detalle: 'Solo recargo adicional sobre jornada ordinaria (19h00–06h00)',
+                    horas: hNoct,
+                    tarifa: tarifaNoctRecargo,
+                    subtotal: totalNoct
+                },
+                {
+                    concepto: 'Horas Suplementarias (+50% • Art. 55)',
+                    detalle: '1.50× valor hora ordinaria (hasta 24h00)',
+                    horas: hSupl,
+                    tarifa: tarifaSupl,
+                    subtotal: totalSupl
+                },
+                {
+                    concepto: 'Horas Extraordinarias (+100% • Art. 55)',
+                    detalle: '2.00× valor hora ordinaria (00h00–06h00, fines de semana/feriados)',
+                    horas: hExtr,
+                    tarifa: tarifaExtr,
+                    subtotal: totalExtr
+                }
+            ];
+
+            document.getElementById('tablaHorasBody').innerHTML = filas.map(f => `
+                <tr class="hover:bg-slate-50/80 transition-colors">
+                    <td class="py-3.5 px-4">
+                        <div class="font-semibold text-slate-900">${f.concepto}</div>
+                        <div class="text-xs text-slate-500">${f.detalle}</div>
+                    </td>
+                    <td class="py-3.5 px-3 text-center font-semibold text-slate-700">${f.horas}</td>
+                    <td class="py-3.5 px-3 text-right text-slate-600 whitespace-nowrap">${formatUSD(f.tarifa)}</td>
+                    <td class="py-3.5 px-4 text-right font-bold text-slate-900 whitespace-nowrap">${formatUSD(f.subtotal)}</td>
+                </tr>
+            `).join('');
+
+            ultimoResumen = {
+                sueldo,
+                valorHora,
+                totalHoras,
+                totalBruto,
+                conIess,
+                aporteIess,
+                totalNeto,
+                sueldoCombinadoNeto,
+                filas
+            };
+        }
+
+        function generarResumenImpresion() {
+            if (!ultimoResumen) return;
+            const r = ultimoResumen;
+            const fechaEmision = new Intl.DateTimeFormat('es-EC', {
+                dateStyle: 'medium',
+                timeStyle: 'short'
+            }).format(new Date());
+
+            const rowsHtml = r.filas.map(f => `
+                <tr>
+                    <td>
+                        <div style="font-weight:700;">${f.concepto}</div>
+                        <div style="font-size:9.5px;color:#475569;">${f.detalle}</div>
+                    </td>
+                    <td style="text-align:center;font-weight:700;">${f.horas}</td>
+                    <td style="text-align:right;">${formatUSD(f.tarifa)}</td>
+                    <td style="text-align:right;font-weight:700;">${formatUSD(f.subtotal)}</td>
+                </tr>
+            `).join('');
+
+            document.getElementById('printReport').innerHTML = `
+                <div style="font-family:'Inter',sans-serif;color:#0f172a;">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #0f172a;padding-bottom:6px;margin-bottom:12px;">
+                        <div>
+                            <h1 style="font-size:15px;font-weight:800;margin:0;">RESUMEN DE HORAS EXTRAS Y RECARGOS</h1>
+                            <p style="font-size:10px;color:#475569;margin:2px 0 0;">Código del Trabajo del Ecuador (Arts. 49 y 55) • Valores en USD</p>
+                        </div>
+                        <div style="text-align:right;font-size:9.5px;color:#475569;">
+                            <div><strong>Emitido:</strong> ${fechaEmision}</div>
+                            <div><strong>Base mensual:</strong> 240 horas</div>
+                        </div>
+                    </div>
+
+                    <table class="print-table print-avoid-break" style="margin-bottom:12px;">
+                        <thead>
+                            <tr>
+                                <th colspan="4" style="text-align:left;">1. Base Salarial</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="width:26%;color:#475569;">Sueldo nominal mensual</td>
+                                <td style="width:24%;text-align:right;font-weight:700;">${formatUSD(r.sueldo)}</td>
+                                <td style="width:26%;color:#475569;">Valor hora ordinaria (÷ 240h)</td>
+                                <td style="width:24%;text-align:right;font-weight:700;">${formatUSD(r.valorHora)}</td>
+                            </tr>
+                            <tr>
+                                <td style="color:#475569;">Total horas registradas</td>
+                                <td style="text-align:right;font-weight:700;">${r.totalHoras} h</td>
+                                <td style="color:#475569;">Aporte personal IESS (9.45%)</td>
+                                <td style="text-align:right;">${r.conIess ? 'Aplicado' : 'No aplicado'}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <table class="print-table print-avoid-break" style="margin-bottom:12px;">
+                        <thead>
+                            <tr>
+                                <th colspan="4" style="text-align:left;">2. Desglose por Tipo de Hora / Recargo</th>
+                            </tr>
+                            <tr>
+                                <th style="text-align:left;width:48%;">Concepto</th>
+                                <th style="text-align:center;width:12%;">Horas</th>
+                                <th style="text-align:right;width:20%;">Valor / Hora</th>
+                                <th style="text-align:right;width:20%;">Subtotal (USD)</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rowsHtml}</tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="3" style="text-align:right;font-weight:700;background:#f8fafc;">Total Bruto Adicional</td>
+                                <td style="text-align:right;font-weight:700;color:#047857;background:#f8fafc;">${formatUSD(r.totalBruto)}</td>
+                            </tr>
+                            <tr>
+                                <td colspan="3" style="text-align:right;font-weight:700;background:#f8fafc;">Aporte Personal IESS (9.45%)</td>
+                                <td style="text-align:right;font-weight:700;color:#be123c;background:#f8fafc;">-${formatUSD(r.aporteIess)}</td>
+                            </tr>
+                            <tr class="print-total-row">
+                                <td colspan="3" style="text-align:right;">TOTAL NETO ADICIONAL A RECIBIR</td>
+                                <td style="text-align:right;color:#34d399;">${formatUSD(r.totalNeto)}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+
+                    <div style="font-size:9.5px;color:#475569;border:1px solid #cbd5e1;background:#f8fafc;padding:6px 8px;margin-bottom:18px;">
+                        <strong>Nota:</strong> El recargo nocturno (+25%) corresponde únicamente al adicional sobre la jornada ordinaria nocturna ya cubierta por el sueldo base. Las horas suplementarias (+50%) y extraordinarias (+100%) pagan el valor hora completo más su recargo.
+                    </div>
+
+                    <div class="print-avoid-break" style="display:grid;grid-template-columns:1fr 1fr;gap:36px;margin-top:24px;font-size:9.5px;color:#475569;">
+                        <div style="border-top:1px solid #64748b;padding-top:4px;text-align:center;">Aprobado por / Jefatura</div>
+                        <div style="border-top:1px solid #64748b;padding-top:4px;text-align:center;">Recibí Conforme / Trabajador</div>
+                    </div>
+                    <p style="font-size:8.5px;color:#64748b;margin-top:10px;text-align:center;">Documento referencial de simulación laboral • CalculadoraEC</p>
+                </div>
+            `;
+        }
+
+        function imprimirResumen() {
+            generarResumenImpresion();
+            window.print();
+        }
+
+        window.addEventListener('beforeprint', generarResumenImpresion);
+
+        Object.values(inputs).forEach(el => {
+            el.addEventListener('input', actualizarCalculo);
+            el.addEventListener('change', actualizarCalculo);
+        });
+
+        actualizarCalculo();
+        generarResumenImpresion();
+    </script>
+</body>
+</html>
